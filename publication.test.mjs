@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createBook, bookTitle } from './book-content.js';
@@ -36,7 +37,7 @@ test('the published reader compiles the revised opening verbatim and preserves t
   ]);
   assert.equal(manuscriptSections.length, 17);
   assert.deepEqual(pages.filter(page => page.chapter).slice(0, 5).map(page => page.id), ['industry', 'meet-meridian', 'wildfire', 'customer-request', 'orbital-network']);
-  assert.match(pages.find(page => page.id === 'industry').left, /follow an urgent mission/);
+  assert.match(pages.find(page => page.id === 'industry').left, /But what happens between the moment an observation is requested/);
   assert.match(pages.find(page => page.id === 'orbital-network').right, /<summary>How orbits, instruments and ground contacts work<\/summary>/);
   for (const file of ['meridian-logo-reading.webp', 'meridian-offices-rome-reading.webp', 'meridian-world-map-reading.webp'])
     assert.ok((await readFile(new URL(`./art/${file}`, import.meta.url))).length > 0);
@@ -55,13 +56,15 @@ test('the opening film is featured once before Part I and historical evidence re
   const film = pages.find(page => page.id === 'trailer');
   assert.equal(pages.indexOf(film), 1);
   assert.match(film.right, /data-mission-intro-featured/);
-  assert.match(film.right, /href="\.\/art\/doe-opening-short\.mp4"/);
+  assert.match(film.right, /href="\.\/art\/doe-opening-original\.gif"/);
+  assert.equal(createHash('sha256').update(await readFile(new URL('./art/doe-opening-original.gif', import.meta.url))).digest('hex'),
+    'd26b7a0bc677f7594b5bc0a60f9e4234ec6039b9200ef8a8f9f5eb64f03d6e17');
   assert.doesNotMatch(film.right, /azurestaticapps\.net\/intro/);
   assert.match(film.right, /not a reconstruction of the 2024 Varnavas fire/i);
   assert.doesNotMatch(film.right, /optional|only when requested/i);
   assert.equal(pages.map(page => page.left + page.right).join('').match(/class="mission-intro-slot"/g).length, 1);
   const historical = pages.find(page => page.id === 'wildfire');
-  assert.match(historical.left, /Historical record|EMSR746/);
+  assert.match(historical.right, /Historical record|EMSR746/);
   assert.doesNotMatch(historical.left + historical.right, /AR-1842|data-mission-widget/);
   const chapter = await readFile(new URL('./content/attica-timeline-chapter.md', import.meta.url), 'utf8');
   assert.equal(await readFile(new URL('./attica-timeline-data.js', import.meta.url), 'utf8'), compileAtticaTimeline(chapter));
@@ -69,6 +72,21 @@ test('the opening film is featured once before Part I and historical evidence re
     for (const [, file] of `${page.left ?? ''}${page.right ?? ''}`.matchAll(/(?:src|href)="\.\/art\/([^"#?]+)"/g))
       assert.ok((await readFile(new URL(`./art/${file}`, import.meta.url))).length > 0, file);
   }
+});
+
+test('the wildfire introduction embeds the hosted Explorer without an image or launch step', async () => {
+  const data = JSON.parse(await readFile(new URL('./data/meridian.json', import.meta.url), 'utf8'));
+  const { pages } = createBook(data);
+  const page = pages.find(page => page.id === 'wildfire');
+  assert.equal(page.title, 'From an emergency request to a satellite image : A Wildfire in Greece');
+  assert.equal((page.left.match(/<p>/g) ?? []).length, 3);
+  assert.match(page.left, /Meridian&#39;s fictional constellation/);
+  assert.match(page.right, /data-wildfire-explorer/);
+  assert.doesNotMatch(page.right, /explorer-poster/);
+  assert.match(page.right, /data-explorer-start hidden/);
+  assert.match(page.right, /href="https:\/\/polite-tree-06ae32c10\.3\.azurestaticapps\.net\/"/);
+  assert.ok(page.right.indexOf('data-wildfire-explorer') < page.right.indexOf('<details'));
+  assert.match(page.right, /Explore the historical maps, sources and timing comparison/);
 });
 
 test('static publication contains the runtime module and stylesheet dependency graph', async () => {

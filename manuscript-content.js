@@ -15,8 +15,27 @@ const partTitles = [
 ];
 const conciseReadingCopy = {"1":["Thousands of satellites orbit our planet. Some connect us. Others guide us. And some observe the world we live in.","Governments, farmers and emergency teams commission observations to understand what is happening on Earth.","In this experience, you will step inside Meridian, a fictional Italian Earth observation operator, and follow an urgent mission inspired by a real wildfire — from the first alert to the final satellite image."],"2":["Meridian is a fictional Earth-observation operator based in Rome, with 30 satellites (15 optical and 15 radar) and three ground stations in Norway, Spain and Kenya.","Meridian serves agricultural businesses, government agencies and defence organisations. Among its customers, emergency services face a particular challenge: they need imagery while events are still unfolding."],"7":["A fictional mission inspired by the Varnavas fire: Greek Civil Protection requests an optical fire-impact map of Attica within four hours."],"8":["Four existing applications support the mission. Explore what each team knows and how the request moves between them."],"11":["The simulated mission took 24 hours against a four-hour target. More people, satellites or antennas could help. This project tests another option: better coordination of the resources Meridian already has."],"12":["An AI agent uses a model to interpret context and call approved tools. It can gather information, prepare a plan or recommend a change. Solvers still calculate feasible windows, and mission systems enforce safety rules."],"13":["Five agents support the five operational responsibilities. A durable workflow records handoffs and waits for human approval when required."],"14":["Agents connect to existing systems through narrow authenticated tools. Reading, proposing, reserving and authorising are separate permissions. MissionControl retains command authority."],"15":["Foundry provides a platform to build, test, run and monitor the agents. Meridian selects models and tools per responsibility, evaluates realistic failures and enforces data boundaries."],"16":["Revisit the same mission with coordinated planning. Agents can assemble alternatives faster, but cannot change an orbit, remove clouds or approve spacecraft commands."],"17":["Start with read-only recommendations, then introduce bounded actions after validation. Measure request-to-product time, missed opportunities, product acceptance and policy compliance."]};
 const readingOrder = [1,2,10,7,3,4,5,8,11,12,13,14,15,16,17];
-const openingTitles = {1:'What happens when Earth needs to be seen?', 3:'Follow a satellite', 4:'What can the satellite see?', 5:'How does an image reach the ground?'};
-const publishedSections = readingOrder.map(number => manuscriptSections.find(section => section.number === number)).filter(Boolean).map(section => ({...section, part: [1,2].includes(section.number) ? 0 : section.number < 12 ? 1 : 2, title: openingTitles[section.number] ?? section.title, blocks: conciseReadingCopy[section.number] ?? section.blocks}));
+const openingReadingCopy = {
+  1: [
+    'While space exploration is often associated with the discovery of distant planets and the study of the universe, it has also transformed our understanding of Earth itself.',
+    'Decades of satellite observations have allowed scientists to study the evolution of our climate, measure the retreat of glaciers and monitor changes in vegetation. Beyond scientific research, these observations have become an operational resource for governments, agricultural organisations and defence institutions.',
+    'The increasing frequency and severity of certain extreme weather events, together with geopolitical tensions and growing pressure on natural resources, are creating new demands for Earth observation. In many situations, the usefulness of satellite imagery depends on how quickly it can be made available to those who need it.',
+    'But what happens between the moment an observation is requested and the moment a customer receives an image?',
+    'To understand this process, we will follow the operations of Meridian, a fictional Italian Earth observation company.',
+  ],
+  2: [
+    'Based in Rome, Meridian operates a constellation of 30 satellites equipped with optical and radar instruments, supported by three ground stations in Norway, Spain and Kenya.',
+    'The company provides observation services to public authorities, agricultural organisations and defence ministries, each with different requirements in terms of coverage, resolution, delivery time and data confidentiality.',
+    'To explore how Meridian operates, we will consider a situation in which the delivery time is particularly important: a wildfire.',
+  ],
+  10: [
+    'In August 2024, a wildfire broke out near Varnavas, north-east of Athens. Driven by strong winds, the fire spread across the Attica region, prompting the evacuation of several communities and the activation of the Copernicus Emergency Management Service.',
+    "The Earth Observation Explorer allows us to follow a mission inspired by the 2024 Varnavas wildfire using Meridian's fictional constellation.",
+    'Follow the satellites as they approach the affected area, collect observations and transmit their data to ground stations. The simulation also illustrates how these observations are processed, assessed and delivered to the customer. This will allow us to understand the technical and operational constraints of Earth observation before exploring how use of AI agent could reduce its response times.',
+  ],
+};
+const openingTitles = {1:'Observing Earth from Space', 10:'From an emergency request to a satellite image : A Wildfire in Greece', 3:'Follow a satellite', 4:'What can the satellite see?', 5:'How does an image reach the ground?'};
+const publishedSections = readingOrder.map(number => manuscriptSections.find(section => section.number === number)).filter(Boolean).map(section => ({...section, part: [1,2].includes(section.number) ? 0 : section.number < 12 ? 1 : 2, title: openingTitles[section.number] ?? section.title, blocks: openingReadingCopy[section.number] ?? conciseReadingCopy[section.number] ?? section.blocks}));
 export const manuscriptChapters = partTitles.map((title, part) => {
   const sections = publishedSections.filter(section => section.part === part);
   return {
@@ -279,7 +298,7 @@ export function createManuscriptBook(data, supporting, helpers) {
   };
   const art = {};
   const openingSources = `<p class="opening-sources">¹ <a href="https://sdup.esoc.esa.int/discosweb/statistics/" target="_blank" rel="noopener noreferrer">ESA, Space Environment Statistics</a>, updated 13 November 2026. All missions, not only Earth observation. ² <a href="https://dataspace.copernicus.eu/news/2026-9-24-copernicus-data-space-ecosystem-cdse-releases-annual-report-2025" target="_blank" rel="noopener noreferrer">Copernicus Data Space Ecosystem, Annual Report 2025</a>. Consulted 15 November 2026.</p>`;
-  art[1] = image('changing-planet-observation-reading.webp', 'Graphite Earth-observation satellite above a conceptual coastline, agricultural fields, a river and a city; a sage outline marks an illustrative observation area.', 'Conceptual drawing.', 'industry-observation') + openingSources;
+  art[1] = image('changing-planet-observation-reading.webp', 'Graphite Earth-observation satellite above a conceptual coastline, agricultural fields, a river and a city; a sage outline marks an illustrative observation area.', 'Conceptual drawing.', 'industry-observation');
   art[2] = '<p class="plate-note">Meridian is a fictional Italian company used throughout this article.</p>';
   art[3] = plate(helpers.explorerPlate()) + `<div class="explorer-information"><details class="explorer-limitations"><summary>About this simulation</summary><p>The teaching constellation has 30 satellites in five orbital planes (15 optical, 15 radar) and three ground stations with four antennas in Norway, Spain and Kenya. Spacecraft sizes are exaggerated. An observation opportunity and a station contact are two separate constraints.</p></details></div>`;
   art[5] = fresco() + doeVignette('clearing', 'Graphite doe standing in a pine clearing, with upright ears, a pale rump patch and all four hooves on the ground.', 'A life beneath the orbit. Fictional graphite study.');
@@ -288,10 +307,10 @@ export function createManuscriptBook(data, supporting, helpers) {
   const trailer = { id: 'trailer', title: 'The opening story', type: 'front', label: '—', left: '', right: `<section class="mission-intro" aria-label="The illustrated opening story">
     <div class="mission-intro-slot" data-mission-intro-featured data-state="idle">
       <button type="button" data-mission-intro-start hidden>Reload the film</button>
-      <p class="sr-only" data-mission-intro-status role="status">Loading the 30-second opening film. Use its play, pause and timeline controls. This film has no audio.</p>
+      <p class="sr-only" data-mission-intro-status role="status">Loading the original animated GIF. No audio.</p>
     </div>
     <p>A forest is burning. From space, a satellite may help emergency teams understand the extent of the damage. Follow the people and systems that turn an urgent request into a usable map. This fictional film is not a reconstruction of the 2024 Varnavas fire.</p>
-    <p><a href="./art/doe-opening-short.mp4" target="_blank" rel="noopener noreferrer">Open the film in a separate tab</a> · <a class="start-reading" href="#industry">Discover Meridian’s world →</a></p>
+    <p><a href="./art/doe-opening-original.gif" target="_blank" rel="noopener noreferrer">Open the original GIF in a separate tab</a> · <a class="start-reading" href="#industry">Discover Meridian’s world →</a></p>
     </section>` };
   art[11] = `<h3>The Doe Project</h3><p>Coordinate the mission without replacing Meridian’s existing systems.</p><div class="business-choices"><section><h3>Hire more operators</h3><p>Increase manual processing capacity.</p></section><section><h3>Launch more satellites</h3><p>Increase acquisition opportunities.</p></section><section><h3>Add ground stations</h3><p>Increase contact opportunities.</p></section><section><h3>Improve coordination</h3><p>Make better use of existing systems and assets.</p></section></div>` +
     noteLink('methodology', 'Financial assumptions, latency definitions and KPI methodology') +
@@ -345,8 +364,14 @@ export function createManuscriptBook(data, supporting, helpers) {
       right = prose(section, section.blocks.slice(split)) + plate(helpers.comparisonPlate());
     }
     if (section.number === 10) {
-      left = '<p>In August 2024, a wildfire near Varnavas, north-east of Athens, forced evacuations. Copernicus EMS was activated on 12 August at 06:56 UTC. The first satellite observation followed at 09:05 UTC; the first published map arrived at 19:01 UTC.</p><p><strong>2 h 09 to acquisition · 12 h 05 to publication.</strong></p><figure class="manuscript-illustration"><a href="./art/cems-emsr746-del-original.jpg" target="_blank" rel="noopener noreferrer"><img src="./art/cems-emsr746-del-reading.webp" alt="Official map of the burned area near Varnavas"></a><figcaption>8,594.2 hectares mapped in the initial delineation. © 2024 European Union, Copernicus EMS, EMSR746.</figcaption></figure><p>How would Meridian handle a similar request? Follow a fictional mission next.</p><details class="supporting-note"><summary>Explore the historical maps, sources and timing comparison</summary>' + atticaHistoricalChapter() + '</details>';
-      right = '';
+      left = prose(section);
+      right = `<section class="illustration-plate explorer-plate wildfire-explorer wide-block" aria-label="Explore the wildfire mission">
+        <h3>Explore the wildfire mission</h3>
+        <div class="explorer-slot" data-wildfire-explorer data-state="idle">
+          <div class="explorer-placeholder"><p data-explorer-status role="status">Loading the wildfire Explorer…</p><button type="button" class="ink-button" data-explorer-start hidden>Retry preview</button></div>
+        </div>
+        <a class="explorer-open" href="https://polite-tree-06ae32c10.3.azurestaticapps.net/" target="_blank" rel="noopener noreferrer">Open the wildfire Explorer in a separate tab ↗</a>
+        </section><details class="supporting-note"><summary>Explore the historical maps, sources and timing comparison</summary>${atticaHistoricalChapter()}</details>`;
     }
     pages.push({
       id: ids[section.number - 1], title: section.title, type: 'chapter', chapter: chapter.number,

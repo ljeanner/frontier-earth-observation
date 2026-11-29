@@ -12,14 +12,21 @@ Responsive reading, contents, browser navigation, local bookmarks, a searchable
 glossary, illustration zoom, seven clickable process drawings, synthetic cloud comparison, architecture highlights,
 an embedded orbital Explorer and printing. The existing illustrated film opens
 the article in a large embedded panel directly beneath the title and hook. It
-loads when visible, with its own playback and sound controls, rather than being
-offered as an optional link beside a reading shortcut.
+loads when visible rather than being offered as an optional link beside a
+reading shortcut.
 
 The opening uses the author's selected short animation: a 30.1-second,
-640 x 360 H.264 conversion of the supplied GIF, preserving all 298 frames and
-their timing without cropping or audio. Native video controls provide play,
-pause and seeking; leaving the viewport pauses playback and retains its position.
-The MP4 and first-frame poster are served locally from `art/`.
+640 x 360 original GIF, served byte-for-byte without conversion, recompression,
+cropping or upscaling. Leaving the viewport unloads the animation; returning
+restarts it. The original is served from `art/doe-opening-original.gif`.
+
+The revised opening introduces Earth observation, Meridian and the wildfire
+mission. Under **Explore the wildfire mission**, the hosted Explorer at
+`https://polite-tree-06ae32c10.3.azurestaticapps.net/` opens directly when visible,
+including on mobile, without a poster or launch click. Fullscreen and a
+separate-tab link remain available. Historical CEMS maps, timings and sources
+are kept in a closed supporting panel. The later orbital-network section
+retains the packaged globe and its explicit mobile/reduced-motion start.
 
 The title refers to the doe in the fictional opening film. Three related
 graphite drawings close Parts I, II and III: the doe in a clearing, listening
