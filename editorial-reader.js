@@ -260,7 +260,7 @@ function renderSection(section) {
   }
   for (const plate of [...prose.querySelectorAll('.process-plate,.comparison-plate,.sensor-plate')]) {
     plate.classList.add('wide-block');
-    if (section.id !== 'sensors-and-customers') article.querySelector('.sequence-body').append(plate);
+    if (!['sensors-and-customers', 'operational-constraints'].includes(section.id)) article.querySelector('.sequence-body').append(plate);
   }
   if (section.id === 'glossary') {
     prose.querySelector('#definition-results').innerHTML = definitionList(definitions);

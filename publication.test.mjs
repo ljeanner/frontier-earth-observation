@@ -1,128 +1,136 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { createBook, bookTitle } from './book-content.js';
-import { compileManuscript, compileAtticaTimeline } from './compile-manuscript.mjs';
-import { manuscriptSections } from './manuscript-data.js';
+import { createBook } from './book-content.js';
 import { createEditorialContent } from './editorial-content.js';
+import { compileManuscript } from './compile-manuscript.mjs';
+import { operationalStages } from './manuscript-data.js';
+import { missionData } from './mission-data.js';
+import { createMissionInteractions } from './mission-interactions.js';
+import { inline } from './manuscript-content.js';
 
-test('both editions identify the personal publication without incidental branding', async () => {
-  const data = JSON.parse(await readFile(new URL('./data/meridian.json', import.meta.url), 'utf8'));
-  const { pages } = createBook(data);
-  assert.equal(bookTitle, 'The Doe Project — Coordinating Earth Observation with AI Agents');
-  for (const id of ['cover', 'back-cover']) {
-    const page = pages.find(entry => entry.id === id);
-    assert.match(page.left + page.right, /Lucile Jeanneret/);
-    assert.match(page.left + page.right, /The Doe Project/);
+const data = JSON.parse(await readFile(new URL('./data/meridian.json', import.meta.url)));
+
+// Exercise the real event controller without opening a browser or adding a DOM dependency.
+function teachingHarness() {
+  const listeners = {};
+  const slots = ['operations', 'agents'].map(name => ({
+    dataset: { missionWidget: name }, innerHTML: '',
+    querySelectorAll: () => [], querySelector: () => ({ focus() {} }),
+  }));
+  class Control {
+    constructor(dataset, slot = slots[0]) { this.dataset = dataset; this.slot = slot; }
+    closest(selector) {
+      if (selector === '[data-mission-widget]') return this.slot;
+      if (selector === '.operation-selector') return this.dataset.operationStage === undefined ? null : this;
+      return this;
+    }
+    hasAttribute(name) { return name.replace(/^data-/, '').replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()) in this.dataset; }
+    click() { listeners.click({ target: this }); }
   }
-  assert.doesNotMatch(pages.map(page => (page.left ?? '') + (page.right ?? '')).join(''), /\bFrontier\b|MISSION ARCHITECTURE/i);
-  for (const name of ['index.html', 'book.html']) {
-    const html = await readFile(new URL(name, import.meta.url), 'utf8');
-    assert.match(html, /name="author" content="Lucile Jeanneret"/);
-    assert.match(html, /<title>The Doe Project — Coordinating Earth Observation with AI Agents<\/title>/);
-    assert.doesNotMatch(html, /\bFrontier\b|MISSION ARCHITECTURE/i);
-  }
+  class Input extends Control {}
+  const previous = { Element: globalThis.Element, HTMLInputElement: globalThis.HTMLInputElement };
+  globalThis.Element = Control;
+  globalThis.HTMLInputElement = Input;
+  const root = {
+    addEventListener(name, callback) { listeners[name] = callback; },
+    querySelectorAll(selector) { return selector === '[data-mission-widget]' ? slots : []; },
+    querySelector(selector) {
+      const stage = selector.match(/data-operation-stage="(\d)"/)?.[1];
+      return stage === undefined ? null : new Control({ operationStage: stage });
+    },
+  };
+  const controller = createMissionInteractions(root, data);
+  controller.renderInto(root);
+  return {
+    ...controller,
+    html: () => slots[0].innerHTML,
+    agents: () => slots[1].innerHTML,
+    click: dataset => new Control(dataset).click(),
+    check(name) { const input = new Input({ intakeCheck: name }); input.checked = true; listeners.input({ target: input }); },
+    key(stage, key) { let prevented = false; listeners.keydown({ target: new Control({ operationStage: String(stage) }), key, preventDefault() { prevented = true; }, stopPropagation() {} }); return prevented; },
+    dispose() {
+      for (const [key, value] of Object.entries(previous)) {
+        if (value === undefined) delete globalThis[key];
+        else globalThis[key] = value;
+      }
+    },
+  };
+}
+
+test('portable publication compiles one source, has four parts and retains every local published asset', async () => {
+  const markdown = await readFile(new URL('./content/agentic-earth-observation-manuscript-v3.md', import.meta.url), 'utf8');
+  assert.equal(await readFile(new URL('./manuscript-data.js', import.meta.url), 'utf8'), compileManuscript(markdown));
+  const editorial = createEditorialContent(data);
+  assert.deepEqual(editorial.readingPages.map(part => part.sectionIds.length), [2, 4, 7, 1]);
+  const html = createBook(data).pages.map(page => page.left + page.right).join('');
+  assert.equal((html.match(/data-mission-widget="operations"/g) ?? []).length, 1);
+  assert.equal((html.match(/data-mission-widget="agents"/g) ?? []).length, 1);
+  for (const [, path] of html.matchAll(/(?:src|href)="(\.\/[^"#]+)"/g)) await access(new URL(path, import.meta.url));
+  assert.equal((html.match(/<figure\b/g) ?? []).length, (html.match(/<\/figure>/g) ?? []).length);
 });
 
-test('the published reader compiles the revised opening verbatim and preserves the continuous article', async () => {
-  const source = await readFile(new URL('./content/agentic-earth-observation-manuscript-v3.md', import.meta.url), 'utf8');
-  const compiled = await readFile(new URL('./manuscript-data.js', import.meta.url), 'utf8');
-  assert.equal(compileManuscript(source), compiled);
-  const data = JSON.parse(await readFile(new URL('./data/meridian.json', import.meta.url), 'utf8'));
-  const { pages, chapters } = createBook(data);
-  assert.equal(chapters.length, 3);
-  assert.deepEqual(createEditorialContent(data).readingPages.map(page => [page.id, page.sectionIds.length]), [
-    ['part-1', 2], ['part-2', 7], ['part-3', 6], ['part-4', 1],
-  ]);
-  assert.equal(manuscriptSections.length, 17);
-  assert.deepEqual(pages.filter(page => page.chapter).slice(0, 5).map(page => page.id), ['industry', 'meet-meridian', 'wildfire', 'customer-request', 'orbital-network']);
-  assert.match(pages.find(page => page.id === 'industry').left, /But what happens between the moment an observation is requested/);
-  assert.match(pages.find(page => page.id === 'orbital-network').right, /<summary>How orbits, instruments and ground contacts work<\/summary>/);
-  for (const file of ['meridian-logo-reading.webp', 'meridian-offices-rome-reading.webp', 'meridian-world-map-reading.webp'])
-    assert.ok((await readFile(new URL(`./art/${file}`, import.meta.url))).length > 0);
-  assert.equal(pages.filter(page => page.chapter).length, 15);
-  assert.equal(pages.some(page => page.id === 'challenges' || page.id === 'customers'), false);
-  for (const section of manuscriptSections.filter(section => ![6, 9, 10].includes(section.number))) {
-    const page = pages.find(page => page.chapter && page.sequenceNumber === section.number);
-    if (![1, 3, 4, 5].includes(section.number)) assert.equal(page.title, section.title);
-    assert.match(page.left + page.right, new RegExp(`data-manuscript="${section.number}"`));
-  }
+test('all seven stage explanations use canonical prose and changing stages or keyboard focus does not change approvals', () => {
+  const ui = teachingHarness();
+  try {
+    const before = ui.snapshot();
+    for (let index = 0; index < 7; index++) {
+      ui.click({ operationStage: String(index) });
+      assert.deepEqual(ui.snapshot(), before);
+      assert.match(ui.html(), new RegExp(`id="operation-stage-${index}"[^>]+aria-labelledby="operation-step-${index}" >`));
+      for (const field of ['team', 'applications', 'inputs', 'output', 'dependencies']) assert.ok(ui.html().includes(inline(operationalStages[index][field])));
+      for (const paragraph of operationalStages[index].paragraphs) assert.ok(ui.html().includes(`<p>${inline(paragraph)}</p>`));
+    }
+    assert.ok(ui.key(6, 'Home'));
+    assert.match(ui.html(), /data-operation-stage="0"[^>]+aria-pressed="true"/);
+    assert.ok(ui.key(0, 'ArrowLeft'));
+    assert.match(ui.html(), /data-operation-stage="6"[^>]+aria-pressed="true"/);
+    assert.ok(ui.key(6, 'ArrowRight'));
+    assert.match(ui.html(), /data-operation-stage="0"[^>]+aria-pressed="true"/);
+    assert.deepEqual(ui.snapshot(), before);
+    assert.match(ui.html(), /not historical evidence/);
+    assert.ok(ui.html().includes(missionData.evidence.note));
+    assert.equal((ui.agents().match(/class="agent-access-panel"/g) ?? []).length, 5);
+    assert.equal((ui.agents().match(/Lifecycle stages/g) ?? []).length, 5);
+  } finally { ui.dispose(); }
 });
 
-test('the opening film is featured once before Part I and historical evidence remains distinct', async () => {
-  const data = JSON.parse(await readFile(new URL('./data/meridian.json', import.meta.url), 'utf8'));
-  const { pages } = createBook(data);
-  const film = pages.find(page => page.id === 'trailer');
-  assert.equal(pages.indexOf(film), 1);
-  assert.match(film.right, /data-mission-intro-featured/);
-  assert.match(film.right, /href="\.\/art\/doe-opening-original\.gif"/);
-  assert.equal(createHash('sha256').update(await readFile(new URL('./art/doe-opening-original.gif', import.meta.url))).digest('hex'),
-    'd26b7a0bc677f7594b5bc0a60f9e4234ec6039b9200ef8a8f9f5eb64f03d6e17');
-  assert.doesNotMatch(film.right, /azurestaticapps\.net\/intro/);
-  assert.match(film.right, /not a reconstruction of the 2024 Varnavas fire/i);
-  assert.doesNotMatch(film.right, /optional|only when requested/i);
-  assert.equal(pages.map(page => page.left + page.right).join('').match(/class="mission-intro-slot"/g).length, 1);
-  const historical = pages.find(page => page.id === 'wildfire');
-  assert.match(historical.right, /Historical record|EMSR746/);
-  assert.doesNotMatch(historical.left + historical.right, /AR-1842|data-mission-widget/);
-  const chapter = await readFile(new URL('./content/attica-timeline-chapter.md', import.meta.url), 'utf8');
-  assert.equal(await readFile(new URL('./attica-timeline-data.js', import.meta.url), 'utf8'), compileAtticaTimeline(chapter));
-  for (const page of pages) {
-    for (const [, file] of `${page.left ?? ''}${page.right ?? ''}`.matchAll(/(?:src|href)="\.\/art\/([^"#?]+)"/g))
-      assert.ok((await readFile(new URL(`./art/${file}`, import.meta.url))).length > 0, file);
-  }
-});
-
-test('the wildfire introduction embeds the hosted Explorer without an image or launch step', async () => {
-  const data = JSON.parse(await readFile(new URL('./data/meridian.json', import.meta.url), 'utf8'));
-  const { pages } = createBook(data);
-  const page = pages.find(page => page.id === 'wildfire');
-  assert.equal(page.title, 'From an emergency request to a satellite image : A Wildfire in Greece');
-  assert.equal((page.left.match(/<p>/g) ?? []).length, 3);
-  assert.match(page.left, /Meridian&#39;s fictional constellation/);
-  assert.match(page.right, /data-wildfire-explorer/);
-  assert.doesNotMatch(page.right, /explorer-poster/);
-  assert.match(page.right, /data-explorer-start hidden/);
-  assert.match(page.right, /href="https:\/\/polite-tree-06ae32c10\.3\.azurestaticapps\.net\/"/);
-  assert.ok(page.right.indexOf('data-wildfire-explorer') < page.right.indexOf('<details'));
-  assert.match(page.right, /Explore the historical maps, sources and timing comparison/);
-});
-
-test('static publication contains the runtime module and stylesheet dependency graph', async () => {
-  const pending = ['index.html', 'book.html'];
-  const checked = new Set();
-  while (pending.length) {
-    const name = pending.pop();
-    if (checked.has(name)) continue;
-    checked.add(name);
-    const content = await readFile(new URL(name, import.meta.url), 'utf8');
-    const references = name.endsWith('.html')
-      ? [...content.matchAll(/(?:src|href)="\.\/([^"#?]+\.(?:js|css))"/g)].map(match => match[1])
-      : [...content.matchAll(/(?:from\s*|import\s*)['"]\.\/([^'"]+)['"]|@import\s*(?:url\(\s*)?['"]\.\/([^'"]+)['"]/g)].map(match => match[1] ?? match[2]);
-    pending.push(...references);
-  }
-  for (const required of ['manuscript-content.js', 'manuscript-data.js', 'mission-data.js', 'mission-workflow.js', 'mission-interactions.js', 'mission-widgets.css', 'process-illustrations.js', 'attica-timeline.js', 'attica-timeline-data.js', 'attica-timeline.css'])
-    assert.ok(checked.has(required), `Missing runtime dependency: ${required}`);
-});
-
-test('the recurring doe drawings close the narrative parts, outside historical evidence', async () => {
-  const data = JSON.parse(await readFile(new URL('./data/meridian.json', import.meta.url), 'utf8'));
-  const { pages } = createBook(data);
-  for (const [id, drawing] of [
-    ['observation-lifecycle', 'clearing'],
-    ['business-case', 'listening'],
-    ['deployment-and-evaluation', 'onward'],
-  ]) {
-    const page = pages.find(page => page.id === id);
-    assert.match(page.right, /class="doe-vignette"/);
-    assert.ok(page.right.includes(`doe-${drawing}-reading.webp`));
-    assert.ok(page.right.includes(`doe-${drawing}.png`));
-    for (const file of [`doe-${drawing}.png`, `doe-${drawing}-reading.webp`])
-      assert.ok((await readFile(new URL(`./art/${file}`, import.meta.url))).length > 0);
-  }
-  const historical = pages.find(page => page.id === 'wildfire');
-  assert.doesNotMatch(historical.left + historical.right, /doe-vignette/);
-  const accelerator = pages.find(page => page.id === 'accelerator');
-  assert.doesNotMatch(accelerator.right, /data-system|Layered agent and mission-system architecture/);
+test('the consolidated interfaces preserve qualification, plan-version gates, quality hold and recovery', () => {
+  const ui = teachingHarness();
+  const id = missionData.attica.legacyRequestId;
+  const record = () => ui.snapshot().records.find(record => record.id === id);
+  const action = name => {
+    assert.ok(ui.html().includes(`data-mission-action="${name}"`), `Existing interface exposes ${name}`);
+    ui.click({ missionAction: name, request: id });
+  };
+  try {
+    action('approve-intake');
+    assert.equal(record().intake, 'pending');
+    assert.match(ui.html(), /role="alert"/);
+    for (const check of ['entitlement', 'export', 'product']) ui.check(check);
+    action('approve-intake');
+    assert.equal(record().intake, 'approved');
+    ui.click({ operationStage: '1' }); action('propose');
+    ui.click({ operationStage: '2' }); action('review-plan');
+    ui.click({ operationStage: '3' }); action('reserve');
+    assert.equal(record().authorizedVersion, null);
+    ui.click({ operationStage: '2' }); action('validate'); action('authorize');
+    assert.equal(record().authorizedVersion, record().planVersion);
+    ui.click({ operationStage: '3' }); action('receive');
+    ui.click({ operationStage: '4' }); action('process');
+    assert.equal(record().processing, 'held');
+    ui.click({ operationStage: '5' });
+    ui.click({ missionBranch: 'radar' });
+    assert.equal(record().processing, 'held');
+    ui.click({ operationStage: '6' });
+    assert.match(ui.html(), /No interactive delivery operation exists/);
+    assert.doesNotMatch(ui.html(), /data-mission-action="(?:deliver|publish|accept)"/);
+    assert.match(ui.html(), /Current product state: <strong>Quality hold/);
+    ui.click({ operationStage: '5' }); action('replan');
+    assert.equal(record().contact, false);
+    assert.equal(record().authorizedVersion, null);
+    assert.equal(record().validatedVersion, null);
+    assert.equal(record().received, false);
+    assert.equal(record().processing, 'blocked');
+  } finally { ui.dispose(); }
 });

@@ -1,24 +1,16 @@
 import { createBook } from './book-content.js';
+import { manuscriptChapters } from './manuscript-content.js';
 
-export const editorialParts = [
-  { title: 'Understanding Earth Observation', chapters: ['01'] },
-  { title: "Meridian's Operational Challenge", chapters: ['02'] },
-  { title: 'Engineering Agentic Operations', chapters: ['03'] },
-  { title: 'Architecture and Foundry technical notes', chapters: [], sectionIds: ['technical-notes'] },
-];
+export const editorialParts = manuscriptChapters.map(chapter => ({ title: chapter.title, chapters: [chapter.number] }));
 
 const templates = {
   industry: 'split-screen',
   'building-with-foundry': 'split-screen',
-  'observation-lifecycle': 'process-fresco',
   'agent-responsibilities': 'process-fresco',
-  'sensors-and-customers': 'visual-comparison',
-  'orbital-network': 'immersive-interactive',
-  'existing-architecture': 'architecture-explorer',
-  accelerator: 'architecture-explorer',
-  'customer-request': 'case-study',
+  'operational-constraints': 'visual-comparison',
+  'existing-architecture': 'operations-explorer',
+  'target-architecture': 'architecture-explorer',
   wildfire: 'editorial-explanation',
-  'mission-debrief': 'case-study',
 };
 
 export function createEditorialContent(data) {

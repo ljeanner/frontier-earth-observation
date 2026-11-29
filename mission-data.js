@@ -2,6 +2,11 @@
 export const missionData = {
   "source": "scenarios/attica.ts and eo-operator-explorer/src/data/requests.json",
   "scenarioSha256": "c7d13a3f9e0f7ed71793e4f8eecbabcac62b495b417fbd514b7a4627bcd982cc",
+  "evidence": {
+    "type": "synthetic",
+    "historicalAlignment": "pending",
+    "note": "These application controls use the legacy synthetic scenario, which has not yet been aligned with the revised Varnavas-inspired Explorer mission."
+  },
   "attica": {
     "id": "attica-20260714-afternoon",
     "requestId": "AR-1842",

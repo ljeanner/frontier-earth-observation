@@ -61,6 +61,40 @@ body:not(.web-reader) .mechanism-comparison dd{font-size:12px}
 .support-link{margin-block:24px!important;font:15px/1.7 "Segoe UI",sans-serif!important}
 .mission-widget{margin:36px 0;min-width:0;border-block:1px solid var(--line);padding:24px 0}
 .web-reader .wildfire-explorer .explorer-slot{aspect-ratio:auto;height:clamp(600px,80svh,900px)}
+.operation-selector{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 16px;margin-block:16px;scroll-snap-type:x proximity}
+.operation-selector>button{flex:1 0 110px;scroll-snap-align:start;text-align:left}
+.operation-selector>button>span{display:block;font:12px/1.5 Consolas,monospace;margin-bottom:6px}
+.operation-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:36px;align-items:start}
+.operation-layout>*{min-width:0}
+.operation-illustration{margin:20px 0!important}
+.operation-illustration svg{display:block;width:100%;height:auto;color:var(--ink)}
+.operation-workspace{border-left:1px solid var(--line);padding-left:28px}
+.operation-facts,.agent-lifecycle{margin:24px 0}
+.operation-facts>div,.agent-lifecycle>div{border-top:1px solid var(--line);padding-block:12px}
+.operation-facts dt,.agent-lifecycle dt{font:12px/1.5 Consolas,monospace;color:var(--green)}
+.operation-facts dd,.agent-lifecycle dd{margin:6px 0 0;font:15px/1.65 "Segoe UI",sans-serif}
+.operation-stage .ticket-facts>div{grid-template-columns:100px minmax(0,1fr)}
+.web-reader .operation-stage h4{margin-top:8px}
+.web-reader .operation-stage .fire-app-data{grid-template-columns:repeat(2,minmax(0,1fr))}
+.web-reader .template-operations-explorer .sequence-prose{max-width:none}
+body:not(.web-reader) .operation-layout{display:block}
+body:not(.web-reader) .operation-workspace{border-left:0;padding-left:0}
+body:not(.web-reader) .operation-illustration svg{max-height:180px}
+body:not(.web-reader) .operation-selector{flex-wrap:wrap;overflow:visible}
+body:not(.web-reader) .operation-selector>button{flex-basis:20%;min-width:0}
+body:not(.web-reader) .operation-facts dd,body:not(.web-reader) .agent-lifecycle dd{font-size:12px}
+@media(max-width:900px){.operation-layout{grid-template-columns:1fr;gap:20px}.operation-workspace{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}.operation-illustration{max-width:620px}.operation-selector>button{flex:0 0 120px}}
+@media print{
+  .operation-selector{display:none!important}
+  .operation-stage[hidden]{display:block!important}
+  .operation-stage{break-before:page}
+  .operation-layout{display:block}
+  .operation-illustration{max-width:120mm}
+  .operation-workspace{border:0;padding:0}
+  .operation-workspace:empty{display:none}
+  .operation-facts dd{font-size:10pt}
+  .web-reader .wildfire-explorer .explorer-slot,.explorer-slot{height:0!important;min-height:0!important;overflow:hidden}
+}
 .evidence-badge{display:inline-block;padding:6px 10px;margin-bottom:16px;border:1px solid currentColor;font:12px/1.5 "Segoe UI",Arial,sans-serif;letter-spacing:.05em}
 .evidence-real{color:var(--green)}
 .evidence-fictional{color:#765335}

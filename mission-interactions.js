@@ -1,10 +1,12 @@
 import { missionData } from './mission-data.js';
 import { applications, createMissionState, queuesFor, transitionMission, availableActions } from './mission-workflow.js';
-import { escape } from './manuscript-content.js';
+import { escape, inline } from './manuscript-content.js';
+import { operationalStages } from './manuscript-data.js';
+import { processIllustration } from './process-illustrations.js';
 
 const { attica } = missionData;
 const time = value => new Date(value).toISOString().slice(11, 16);
-const stamp = value => `${new Date(value).toISOString().slice(8, 10)} Jul · ${time(value)} UTC`;
+const stamp = value => `${new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value))} · ${time(value)} UTC`;
 const actionButton = (id, action, label) => `<button type="button" data-mission-action="${action}" data-request="${escape(id)}">${label} <small>(demo)</small></button>`;
 const status = record => record.processing === 'held' ? 'Quality hold' : record.received ? 'Data received' :
   record.authorizedVersion === record.planVersion ? 'Authorized version' :
@@ -23,6 +25,10 @@ const agents = [
       ['SharePoint', 'Current intake procedures and controlled documentation.', 'Read only documents accessible to the delegated identity.'],
       ['Approved screening service', 'End-user, intended-use and export-screening results.', 'Submit a screening request and read its result; no override of a restriction.'],
     ],
+    stages: 'Request',
+    output: 'Qualified task, source references and unresolved checks → priority and planning.',
+    dependencies: 'CRM entitlement, approved screening and current procedures remain authoritative.',
+    prohibited: 'No entitlement changes, screening override or qualification of an unresolved restricted request.',
     gate: 'Uncertain or restricted screening results go to an accountable reviewer.',
   },
   {
@@ -37,6 +43,10 @@ const agents = [
       ['Customer-agent APIs', 'Permitted priority options and negotiation responses.', 'Exchange options within delegated scope; request acceptance when commitments would change.'],
       ['SharePoint', 'Approved priority and exception-handling policies.', 'Permission-aware, read-only retrieval with document versions.'],
     ],
+    stages: 'Request · Plan · recovery',
+    output: 'Policy-grounded priority recommendation and affected commitments → planning and the accountable approver.',
+    dependencies: 'Qualified requests, protected commitments, SLA policy and authorised customer responses.',
+    prohibited: 'No silent displacement of a protected commitment, price change or acceptance on the customer’s behalf.',
     gate: 'Priority or commercial changes beyond delegated authority require the responsible operator or customer to approve them.',
   },
   {
@@ -52,6 +62,10 @@ const agents = [
       ['MissionControl', 'Submitted plan version, validation results and approval status.', 'Submit a plan for review and read status; no self-approval or command release.'],
       ['SharePoint', 'Current planning procedures and spacecraft constraints documentation.', 'Read only authorized, versioned technical context.'],
     ],
+    stages: 'Plan · Acquire',
+    output: 'Versioned, solver-backed acquisition proposal → MissionControl and ground-contact planning.',
+    dependencies: 'Qualified task, priority decision, opportunities, resource constraints and deterministic solver results.',
+    prohibited: 'No invented opportunity, unvalidated feasibility assertion, self-approval or spacecraft-command release.',
     gate: 'MissionControl reviews the exact plan version, applies deterministic safety checks and retains human command authorization.',
   },
   {
@@ -66,6 +80,10 @@ const agents = [
       ['MissionControl', 'Released plan version and command-authorization status.', 'Read authorization and submit gated execution requests; never release a spacecraft command.'],
       ['SharePoint', 'Approved reception, processing and recovery procedures.', 'Read authorized procedures; retrieved text cannot expand tool permissions.'],
     ],
+    stages: 'Plan · Downlink · Process · Quality check',
+    output: 'Contact and processing receipts, quality status and recovery options → mission record and delivery.',
+    dependencies: 'Reviewed acquisition, compatible resources, current authorisation, reception and processing prerequisites.',
+    prohibited: 'No reception assumed from a reservation, processing of missing data, approval bypass or fabricated quality acceptance.',
     gate: 'Spacecraft commands require MissionControl release; unresolved reception or quality failures remain blocked.',
   },
   {
@@ -80,6 +98,10 @@ const agents = [
       ['Tasking Desk / customer portal', 'Accepted product requirement and delivery acknowledgements.', 'Record delivery status and notify the authorized recipient; no unilateral product substitution.'],
       ['SharePoint', 'Current quality-acceptance and delivery procedures.', 'Read only documentation available to the delegated identity.'],
     ],
+    stages: 'Quality check · Deliver',
+    output: 'Rights-checked publication request and authoritative delivery receipt → customer and mission record.',
+    dependencies: 'Accepted product, provenance, current customer entitlement and an authorised recipient.',
+    prohibited: 'No release of a held product, unauthorised recipient, silent product substitution or invented delivery receipt.',
     gate: 'Failed quality or missing rights block delivery. A different product or recipient requires the appropriate acceptance and authorization.',
   },
 ];
@@ -104,6 +126,10 @@ function agentAccessPanels(selected) {
       <ul class="agent-connections">${agent.connections.map(([application, data, access]) => `<li>
         <div class="agent-application"><span>Application / service</span><h6>${application}</h6></div><dl><div><dt>Data</dt><dd>${data}</dd></div><div><dt>Rights</dt><dd>${access}</dd></div></dl>
       </li>`).join('')}</ul></section>
+    <dl class="agent-lifecycle">${[
+      ['Lifecycle stages', agent.stages], ['Output and handoff', agent.output],
+      ['Dependencies', agent.dependencies], ['Prohibited actions', agent.prohibited],
+    ].map(([label, detail]) => `<div><dt>${label}</dt><dd>${escape(detail)}</dd></div>`).join('')}</dl>
     <p class="human-gate"><strong>Human approval &amp; limits.</strong> ${agent.gate}</p>
   </section>`).join('');
 }
@@ -209,7 +235,7 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
     }
     return panel;
   }
-  function fireApplication(view) {
+  function fireApplication(view, { includeIntake = true } = {}) {
     const record = pilot();
     const released = record.authorizedVersion === record.planVersion;
     const held = record.processing === 'held';
@@ -290,7 +316,7 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
     return `<p class="fire-question">${panel.question}</p>
       <dl class="fire-app-data">${panel.rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
       <p class="fire-app-explanation">${escape(panel.note)}</p>
-      ${view.app === 'planner' && record.intake === 'pending' ? `<details class="fire-intake" data-mission-disclosure="fire-intake"><summary>Review and qualify AR-1842</summary>${intake()}</details>` : ''}
+      ${includeIntake && view.app === 'planner' && record.intake === 'pending' ? `<details class="fire-intake" data-mission-disclosure="fire-intake"><summary>Review and qualify ${attica.requestId}</summary>${intake()}</details>` : ''}
       <div class="ticket-actions">${actions(record, panel.allowed)}
       ${nextApp ? `<button type="button" data-app="${nextApp[0]}">${nextApp[1]} →</button>` : ''}</div>
       <details data-mission-disclosure="fire-history"><summary>Mission record and decisions</summary>${facts(record)}${history(record)}</details>`;
@@ -309,10 +335,48 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
       <div class="fire-application" data-fire-application="${view.app}">${fireApplication(view)}</div>
       <details class="application-workload" data-mission-disclosure="application-workload"><summary>Other requests and application queues</summary>${backlog(view)}</details></section>`;
   }
+  function operationsView(slot) {
+    const key = slot.dataset.missionWidget;
+    const view = views.get(key) ?? { stage: 0, app: 'planner', mode: 'ready', ticket: null };
+    views.set(key, view);
+    const stageApps = [null, 'planner', 'control', 'ground', 'production', 'production', null];
+    return `<header class="fire-mission-heading"><span class="evidence-badge evidence-fictional">Application teaching fixture · not historical evidence</span>
+      <h3>${attica.requestId} · ${escape(attica.aoi.name)}</h3>
+      <p class="widget-label">${escape(missionData.evidence.note)} Source scenario: ${escape(attica.id)}. All displayed times, satellites, contacts and quality values below come from that shared fixture, not from the CEMS record or the external Explorer.</p>
+      </header><nav class="operation-selector" aria-label="Inspect the seven operational stages">${operationalStages.map((stage, index) =>
+        `<button type="button" data-operation-stage="${index}" id="operation-step-${index}" aria-controls="operation-stage-${index}" aria-pressed="${view.stage === index}"><span>${String(index + 1).padStart(2, '0')}</span>${escape(stage.title)}</button>`).join('')}</nav>
+      ${operationalStages.map((stage, index) => {
+        const selected = index === view.stage;
+        const app = stageApps[index];
+        const current = applications.find(([id]) => id === app);
+        const stageView = { ...view, app };
+        let workspace = '';
+        if (selected) {
+          workspace = index === 0 ? intake() : index === 6 ?
+            `<h4>Conceptual publication responsibility</h4><p>No interactive delivery operation exists in this teaching workflow. Current product state: <strong>${escape(status(pilot()))}</strong>. Acceptance, entitlement and recipient checks remain prerequisites; a quality hold cannot become a delivery.</p>${facts(pilot())}` :
+            `<header><span class="eyebrow">${escape(current[2])}</span><h4>${current[1]}</h4></header>
+              <div class="fire-application" data-fire-application="${app}">${fireApplication(stageView, { includeIntake: false })}</div>
+              ${index === 1 && pilot().intake === 'pending' ? '<p><button type="button" data-operation-stage="0">Qualify the request in Tasking Desk →</button></p>' : ''}
+              <details class="application-workload" data-mission-disclosure="stage-${index}-workload"><summary>Application queues and other requests</summary>${backlog(stageView)}</details>`;
+          if (index === 5 && pilot().processing === 'held') workspace +=
+            `<section class="quality-recovery"><h4>Assess recovery</h4><div class="scenario-choices">${[
+              ['optical', 'Keep the optical requirement'], ['radar', 'Assess a radar alternative'], ['escalate', 'Request an exception'],
+            ].map(([id, title]) => `<button type="button" data-mission-branch="${id}" aria-pressed="${state.branch === id}">${title}</button>`).join('')}</div>
+              <p class="branch-result" role="status">${state.branch ? branchDetails[state.branch] : 'Inspect an alternative without changing the product or bypassing approval.'}</p>
+              ${actionButton(pilot().id, 'replan', 'Invalidate this plan for replanning')}</section>`;
+        }
+        return `<section class="operation-stage" id="operation-stage-${index}" aria-labelledby="operation-step-${index}" ${selected ? '' : 'hidden'}>
+          <div class="operation-layout"><div class="operation-explanation"><h4>${escape(stage.title)}</h4>${stage.paragraphs.map(paragraph => `<p>${inline(paragraph)}</p>`).join('')}
+            ${processIllustration(index, 'operations')}
+            <dl class="operation-facts">${['team', 'applications', 'inputs', 'output', 'dependencies'].map(field => `<div><dt>${field[0].toUpperCase() + field.slice(1)}</dt><dd>${inline(stage[field])}</dd></div>`).join('')}</dl>
+          </div><section class="operation-workspace" aria-label="${escape(current?.[1] ?? (index === 0 ? 'Tasking Desk' : 'Conceptual delivery'))} interface">${workspace}</section></div></section>`;
+      }).join('')}`;
+  }
   function render(slot) {
     const name = slot.dataset.missionWidget;
     if (name === 'intake') return intake();
     if (name === 'applications') return appView(slot);
+    if (name === 'operations') return operationsView(slot);
     if (name === 'timeline' || name === 'wildfire') return (name === 'wildfire' ?
       `<aside class="aoi-coordinate-card"><h3>${attica.aoi.name} · ${attica.aoi.id}</h3>
       <p>Source AOI centre: ${attica.aoi.lat}° N, ${attica.aoi.lon}° E · radius ${attica.aoi.radiusKm} km.</p>
@@ -324,6 +388,7 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
       <dl class="print-only">${Object.entries(branchDetails).map(([id, detail]) => `<dt>${id}</dt><dd>${detail}</dd>`).join('')}</dl>`;
     if (name === 'agents') return `<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable five-agent summary"><table class="matrix agent-summary"><colgroup><col style="width:23%"><col style="width:37%"><col style="width:8%"><col style="width:32%"></colgroup><thead><tr><th scope="col">Agent</th><th scope="col">What it does</th><th scope="col">Level</th><th scope="col">Hands over to a human when</th></tr></thead><tbody>${agents.map((agent, index) => `<tr><th scope="row">${agent.title.replace(' Agent', '')}</th><td>${agentSummary[index][0]}</td><td>${agent.level}</td><td>${agentSummary[index][1]}</td></tr>`).join('')}</tbody></table></div>
       <p class="widget-label">L3 acts within policy; L4 owns routine work within approved limits. These labels are project-specific. Both leave safety-critical approval to people.</p>
+      <p class="widget-label">The profiles describe proposed bounded application tools and permissions, not a live access report or evidence that every capability is implemented in the prototype. Retrieved content cannot expand these permissions.</p>
       <details class="agent-access-details"><summary>Applications, data &amp; rights by agent</summary>
       <div class="orchestrator-state"><h3>Durable mission orchestrator</h3><p>${attica.requestId} · ${escape(status(pilot()))} · plan v${pilot().planVersion}</p></div>
       <ol class="agent-flow">${agents.map(({ title, level, delegation }, index) => `<li class="${index === state.agentStep ? 'is-current' : ''}"><button type="button" data-agent-step="${index}" aria-controls="agent-access-${index}" aria-pressed="${index === state.agentStep}">${title}<small>${level} · ${delegation}</small></button></li>`).join('')}</ol>
@@ -359,7 +424,8 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
     }
     if (slot && focus) {
       const candidates = [...slot.querySelectorAll('button,input')];
-      const target = candidates.find(button => ['app', 'queue', 'openTicket', 'missionBranch', 'timelineEvent', 'agentStep', 'intakeCheck'].some(key => focus[key] !== undefined && button.dataset[key] === focus[key]));
+      const target = candidates.find(button => ['operationStage', 'app', 'queue', 'openTicket', 'missionBranch', 'timelineEvent', 'agentStep', 'intakeCheck'].some(key => focus[key] !== undefined && button.dataset[key] === focus[key])) ??
+        (slot.dataset.missionWidget === 'operations' && focus.app ? slot.querySelector(`.operation-selector [data-operation-stage="${views.get('operations').stage}"]`) : null);
       (target ?? slot.querySelector('.widget-notice')).focus?.({ preventScroll: true });
     }
     onChange();
@@ -375,7 +441,13 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
     const view = views.get(key);
     error = false;
     message = '';
-    if (button.dataset.app) { Object.assign(view, { app: button.dataset.app, mode: 'ready', ticket: null }); }
+    if (button.dataset.operationStage !== undefined) {
+      const stage = Number(button.dataset.operationStage);
+      Object.assign(view, { stage, app: [null, 'planner', 'control', 'ground', 'production', 'production', null][stage], mode: 'ready', ticket: null });
+    } else if (button.dataset.app) {
+      Object.assign(view, { app: button.dataset.app, mode: 'ready', ticket: null });
+      if (key === 'operations') view.stage = { planner: 1, control: 2, ground: 3, production: 4 }[view.app];
+    }
     else if (button.dataset.queue) { view.mode = button.dataset.queue; view.ticket = null; }
     else if (button.dataset.openTicket) view.ticket = button.dataset.openTicket;
     else if (button.hasAttribute('data-ticket-back')) view.ticket = null;
@@ -400,6 +472,16 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
     const input = event.target;
     if (!(input instanceof HTMLInputElement)) return;
     if (input.dataset.intakeCheck) checks[input.dataset.intakeCheck] = input.checked;
+  });
+  root.addEventListener('keydown', event => {
+    const button = event.target.closest?.('[data-operation-stage]');
+    if (!button?.closest('.operation-selector')) return;
+    const index = Number(button.dataset.operationStage);
+    const next = { ArrowRight: (index + 1) % 7, ArrowLeft: (index + 6) % 7, Home: 0, End: 6 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    root.querySelector(`.operation-selector [data-operation-stage="${next}"]`).click();
   });
   return { renderInto, snapshot: () => structuredClone(state) };
 }

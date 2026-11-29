@@ -56,7 +56,7 @@ function contentsBody(page) {
   const continuation = pages.find(entry => entry.id === 'contents-continued');
   const left = `<span class="section-label">Contents / ${first ? 'I' : 'II'}</span><h2>${first ? 'Contents' : 'Contents<br><em>continued.</em>'}</h2>${renderContents(page.contents.slice(0, middle), pages)}`;
   const right = `<span class="section-label">${first ? 'Contents continued' : 'Case study & appendices'}</span>${renderContents(page.contents.slice(middle), pages)}${first ?
-    `<a class="text-button" href="#contents-continued">Part III and supporting material <span aria-hidden="true">→</span></a>` :
+    `<a class="text-button" href="#contents-continued">Parts III–IV and supporting material <span aria-hidden="true">→</span></a>` :
     `<section class="toc-chapter"><h3>Supporting material</h3><ol class="toc-sections">${pages.filter(entry => entry.type === 'back').map(entry => `<li><a href="#${entry.id}" data-toc-section="${entry.id}"><span>${entry.title}</span><span class="toc-section-folio">${String(entry.folio).padStart(2, '0')}</span></a></li>`).join('')}</ol></section><a class="text-button" href="#contents">Parts I–II <span aria-hidden="true">←</span></a>`}`;
   return { left, right };
 }

@@ -52,7 +52,7 @@ export function createExplorerPreview(book, { editorial = false } = {}) {
     const frame = document.createElement('iframe');
     const wildfire = slot.hasAttribute('data-wildfire-explorer');
     frame.title = wildfire ? 'Earth Observation Explorer — fictional wildfire mission' : 'EO Operator Explorer — simulated satellites and orbital planes';
-    frame.src = wildfire ? 'https://polite-tree-06ae32c10.3.azurestaticapps.net/' : new URL('./operator-explorer/index.html', location.href).href;
+    frame.src = wildfire ? explorerEntries.guided : new URL('./operator-explorer/index.html', location.href).href;
     frame.referrerPolicy = 'no-referrer';
     frame.allow = 'fullscreen';
     slot.dataset.state = 'loading';
@@ -140,3 +140,7 @@ export function createExplorerPreview(book, { editorial = false } = {}) {
   printing.addEventListener('change', sync);
   return { sync, stop };
 }
+export const explorerEntries = Object.freeze({
+  guided: 'https://polite-tree-06ae32c10.3.azurestaticapps.net/?demo=1',
+  free: 'https://polite-tree-06ae32c10.3.azurestaticapps.net/?demo=0',
+});

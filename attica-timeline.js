@@ -50,7 +50,7 @@ function mapFigure(stem, title, caption) {
   return `<figure class="attica-map"><a href="./art/${base}-original.jpg" target="_blank" rel="noopener noreferrer"><img src="./art/${base}-reading.webp" alt="${escape(title)} — official CEMS EMSR746 map of the area affected by the Varnavas wildfire near Athens. See the caption and retained original for dates, interpretation and credits."></a><figcaption><strong>${escape(title)}</strong> ${caption}</figcaption></figure>`;
 }
 
-export function atticaHistory() {
+export function atticaHistory({ includeMaps = true } = {}) {
   return `<div class="attica-history" data-evidence="historical"><span class="evidence-badge evidence-real">Real case: Copernicus EMSR746</span>
     <p>To see how long an urgent request really takes, let's look at a real emergency: the August 2024 wildfire near Varnavas, in Greece's Attica region.</p>
     <h3>Why Copernicus Was Activated</h3>
@@ -58,7 +58,11 @@ export function atticaHistory() {
     <p class="plate-note">${external('https://mapping.emergency.copernicus.eu/activations/EMSR746/', 'CEMS activation record')} · ${external(atticaReferences[1][2], 'Outbreak record')}.</p>
     <h3>From the Request to the Published Maps</h3>
     <p>Copernicus was activated on 12 August at 06:56 UTC. Four optical products followed over four days: a first delineation, two monitoring updates and a damage assessment. Each answered a different question as the fire evolved.</p>
-    <div class="attica-map-grid">${atticaMaps.map(([stem, title, acquisition, publication, role]) => mapFigure(stem, title, `${escape(role)} · acquired ${escape(acquisition.replace(' August 2024,', ' Aug'))} · published ${escape(publication.replace(' August 2024,', ' Aug'))}`)).join('')}</div>
+    ${includeMaps ? atticaProductGallery() : '<p>The products and their full-resolution originals are retained with the <a href="#operational-constraints">instrument and product explanations</a>.</p>'}</div>`;
+}
+
+export function atticaProductGallery() {
+  return `<div class="attica-products" data-evidence="historical"><div class="attica-map-grid">${atticaMaps.map(([stem, title, acquisition, publication, role]) => mapFigure(stem, title, `${escape(role)} · acquired ${escape(acquisition.replace(' August 2024,', ' Aug'))} · published ${escape(publication.replace(' August 2024,', ' Aug'))}`)).join('')}</div>
     ${mapFigure('fire-evolution', 'Fire evolution', 'Successive mapped extents.')}
     <details class="attica-additional-maps"><summary>Inspect the four damage maps</summary>${[
       ['damage-overview', 'Damage assessment overview', 'CEMS grading overview, not an additional acquisition.'],
@@ -97,8 +101,8 @@ export function atticaChart() {
 
 const copy = (section, key) => `<div class="attica-copy" data-attica-copy="${key}"><h3>${escape(section.title)}</h3>${section.paragraphs.map(paragraph => `<p>${inline(paragraph)}</p>`).join('')}</div>`;
 
-export function atticaHistoricalChapter() {
-  return `${atticaHistory()}<div class="attica-timeline-chapter" data-evidence="historical">${copy({ ...chapter.introduction, title: chapter.title }, 'introduction')}${atticaChart()}${copy(chapter.interpretation, 'interpretation')}</div>`;
+export function atticaHistoricalChapter(options) {
+  return `${atticaHistory(options)}<div class="attica-timeline-chapter" data-evidence="historical">${copy({ ...chapter.introduction, title: chapter.title }, 'introduction')}${atticaChart()}${copy(chapter.interpretation, 'interpretation')}</div>`;
 }
 
 export function atticaEvidenceNotes() {

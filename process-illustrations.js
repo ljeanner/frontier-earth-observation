@@ -137,6 +137,12 @@ function deliveryDrawing(id) {
     <g fill="currentColor" stroke="none" font-family="Georgia,serif" font-size="24"><text x="113" y="310">Accepted product</text><text x="518" y="310">Authorized recipient</text></g>`);
 }
 
+export function processIllustration(index, prefix = 'operation') {
+  const drawings = [requestDrawing, planningDrawing, acquisitionDrawing, downlinkDrawing, processingDrawing, qualityDrawing, deliveryDrawing];
+  if (!drawings[index]) throw new Error(`Unknown operational illustration: ${index}`);
+  return `<figure class="operation-illustration">${drawings[index](`${prefix}-${index}`)}<figcaption>Conceptual illustration, not mission evidence.</figcaption></figure>`;
+}
+
 export function enhanceProcessIllustrations(container) {
   for (const [plateIndex, plate] of [...container.querySelectorAll('.process-plate')].entries()) {
     const drawings = plate.querySelector('.journey-drawings');
