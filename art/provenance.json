@@ -72,16 +72,13 @@
       "file": "doe-listening.png",
       "readingDerivative": "doe-listening-reading.webp",
       "kind": "conceptual-illustration",
-      "source": "Generated with image_generation on 26 November 2026 as the second drawing in The Doe Project series, using doe-clearing.png as its visual reference.",
-      "referenceFile": "doe-clearing.png",
-      "referenceAssetId": "sha256:de9a05940109476e14b6908d834d9c14deda09a07313f3376969fc7b6bd4fa96",
-      "assetId": "sha256:b71b426dba4eda59646ffdcd8895dc289445ce3047081205ec244a21c9c3d91d",
-      "created": "2026-11-26",
-      "credit": "Conceptual AI-assisted illustration for Lucile Jeanneret's The Doe Project.",
+      "source": "User-provided 0-the-doe-project-regard-final.png, supplied on 29 November 2026.",
+      "assetId": "sha256:37e7973edd2d0daf8687f3dad17b18974514e37f07f8793bed9f4922eee78d39",
+      "credit": "Artwork supplied by the author for The Doe Project.",
       "use": "End of Part II, after the business case, outside the historical wildfire chapter.",
-      "direction": "Same graphite doe and pine-clearing motif; head turned to listen, faint distant smoke, no flames or injuries.",
-      "derivative": "Full 1536 x 1024 generated PNG retained unchanged. Uncropped proportional 1400 x 933 WebP reading copy, quality 92.",
-      "limit": "Related generated variation, not pixel-identical background continuity. Fictional smoke and animal, not the Varnavas event, a measured fire extent or a documented rescue."
+      "direction": "Wide graphite scene of a doe in a burned forest, with the project headline and title embedded in the image.",
+      "derivative": "Full 1920 x 1080 supplied PNG retained unchanged. Uncropped proportional resize to 1400 x 788 WebP, quality 92.",
+      "limit": "User-supplied fictional illustration, not observed wildlife, the Varnavas landscape, measured fire extent or evidence of rescue."
     },
     {
       "file": "doe-onward.png",

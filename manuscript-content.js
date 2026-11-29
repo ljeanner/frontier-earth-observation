@@ -271,7 +271,7 @@ export function createManuscriptBook(data, supporting, helpers) {
     </div>
     </section>` };
   art[11] = noteLink('methodology', 'Financial assumptions and KPI methodology') +
-    doeVignette('listening', 'The same graphite doe raises her head and turns to listen; a faint plume of smoke rises beyond the distant treeline.', 'While plans change, life on the ground continues. Fictional study, not the Varnavas landscape.');
+    doeVignette('listening', 'Wide graphite illustration of a doe in a burned forest. Embedded text reads: “24 hours can change everything,” “Meet The Doe Project,” and “Coordinating Earth Observation with AI Agents.”', 'While plans change, life on the ground continues. Fictional study, not the Varnavas landscape.');
   art[12] = agentConcept();
   art[13] = widget('agents') + noteLink('technical-notes', 'Delegation levels, durable state and release gates');
   art[14] = '<p class="support-link"><a href="#agent-responsibilities">Agent-specific access and approval boundaries</a></p>' +

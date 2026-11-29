@@ -222,8 +222,9 @@ The user-provided `art\doe-opening-original.gif` is retained byte-identically:
 SHA-256 `2c9b72eaf4024d0842bb4d5e80ef00c5b625b79503e4c385ef39df98048669e7`,
 640 × 360, 280 frames over 30.1 seconds; no recompression, transcoding,
 upscaling or invented audio.
-The listening doe still accompanies the business decision. The other existing
-studies remain on disk, but do not supplement the supplied replacement chapter.
+The supplied, text-bearing burned-forest illustration accompanies the business
+decision. The other existing studies remain on disk, but do not supplement the
+supplied replacement chapter.
 Their originals, reading copies and provenance are retained. Meridian's logo,
 Rome offices and location map remain unchanged.
 

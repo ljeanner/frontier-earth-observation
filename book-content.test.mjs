@@ -111,7 +111,10 @@ test('both editions preserve the author identity, original opening GIF and ficti
   assert.equal(createHash('sha256').update(await readFile(new URL('./art/doe-opening-original.gif', import.meta.url))).digest('hex'), '2c9b72eaf4024d0842bb4d5e80ef00c5b625b79503e4c385ef39df98048669e7');
   const provenance = JSON.parse(await readFile(new URL('./art/provenance.json', import.meta.url)));
   for (const name of ['clearing', 'listening', 'onward']) {
-    if (name === 'listening') assert.ok(text('business-case').includes(`src="./art/doe-${name}-reading.webp"`));
+    if (name === 'listening') {
+      assert.ok(text('business-case').includes(`src="./art/doe-${name}-reading.webp"`));
+      assert.match(text('business-case'), /alt="Wide graphite illustration of a doe in a burned forest\./);
+    }
     const asset = provenance.assets.find(asset => asset.file === `doe-${name}.png`);
     assert.equal(asset.assetId, `sha256:${createHash('sha256').update(await readFile(new URL(`./art/${asset.file}`, import.meta.url))).digest('hex')}`);
     assert.match(asset.limit, /[Ff]ictional|[Ss]ymbolic/);
