@@ -288,10 +288,10 @@ export function createManuscriptBook(data, supporting, helpers) {
   const trailer = { id: 'trailer', title: 'The opening story', type: 'front', label: '—', left: '', right: `<section class="mission-intro" aria-label="The illustrated opening story">
     <div class="mission-intro-slot" data-mission-intro-featured data-state="idle">
       <button type="button" data-mission-intro-start hidden>Reload the film</button>
-      <p class="sr-only" data-mission-intro-status role="status">Loading the opening film. Use its play, pause and timeline controls; sound is off unless you enable it.</p>
+      <p class="sr-only" data-mission-intro-status role="status">Loading the 30-second opening film. Use its play, pause and timeline controls. This film has no audio.</p>
     </div>
     <p>A forest is burning. From space, a satellite may help emergency teams understand the extent of the damage. Follow the people and systems that turn an urgent request into a usable map. This fictional film is not a reconstruction of the 2024 Varnavas fire.</p>
-    <p><a href="https://polite-tree-06ae32c10.3.azurestaticapps.net/intro/" target="_blank" rel="noopener noreferrer">Open the film in a separate tab</a> · <a class="start-reading" href="#industry">Discover Meridian’s world →</a></p>
+    <p><a href="./art/doe-opening-short.mp4" target="_blank" rel="noopener noreferrer">Open the film in a separate tab</a> · <a class="start-reading" href="#industry">Discover Meridian’s world →</a></p>
     </section>` };
   art[11] = `<h3>The Doe Project</h3><p>Coordinate the mission without replacing Meridian’s existing systems.</p><div class="business-choices"><section><h3>Hire more operators</h3><p>Increase manual processing capacity.</p></section><section><h3>Launch more satellites</h3><p>Increase acquisition opportunities.</p></section><section><h3>Add ground stations</h3><p>Increase contact opportunities.</p></section><section><h3>Improve coordination</h3><p>Make better use of existing systems and assets.</p></section></div>` +
     noteLink('methodology', 'Financial assumptions, latency definitions and KPI methodology') +

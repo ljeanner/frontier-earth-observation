@@ -4,6 +4,15 @@
   "reuse": "Existing generated artwork reused at the user's request. Source files remain unchanged. Four new graphite studies and one synthetic optical-style teaching image were generated for this reader on 10 November 2026. Three user-approved Meridian company illustrations were added to its introduction on 16 November 2026.",
   "assets": [
     {
+      "file": "doe-opening-short.mp4",
+      "kind": "conceptual-animation",
+      "source": "User-selected 0-the-doe-project-film-complet-rythme-court.gif, provided on 29 November 2026.",
+      "created": "2026-11-29",
+      "derivative": "H.264 MP4, 640 x 360, all 298 frames with variable frame timing retained; 30.1 seconds, no audio, no crop. doe-opening-short-poster.jpg is its first frame.",
+      "credit": "The Doe Project opening animation, supplied by the author.",
+      "limit": "Fictional story, not a reconstruction of the 2024 Varnavas fire."
+    },
+    {
       "file": "doe-clearing.png",
       "readingDerivative": "doe-clearing-reading.webp",
       "kind": "conceptual-illustration",

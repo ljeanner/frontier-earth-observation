@@ -15,12 +15,18 @@ the article in a large embedded panel directly beneath the title and hook. It
 loads when visible, with its own playback and sound controls, rather than being
 offered as an optional link beside a reading shortcut.
 
+The opening uses the author's selected short animation: a 30.1-second,
+640 x 360 H.264 conversion of the supplied GIF, preserving all 298 frames and
+their timing without cropping or audio. Native video controls provide play,
+pause and seeking; leaving the viewport pauses playback and retains its position.
+The MP4 and first-frame poster are served locally from `art/`.
+
 The title refers to the doe in the fictional opening film. Three related
 graphite drawings close Parts I, II and III: the doe in a clearing, listening
 toward distant smoke and taking a step onward. Complete originals, uncropped
 reading copies and reference lineage are retained. They do not illustrate the
-historical Varnavas landscape or establish a rescue. The externally hosted
-film itself remains unchanged, including its internal title.
+historical Varnavas landscape or establish a rescue. The former external film is
+no longer embedded.
 
 The five agents are summarised in one table. An optional access panel opens
 a selected agent's bordered profile with its role,

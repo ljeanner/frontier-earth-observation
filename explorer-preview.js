@@ -17,10 +17,13 @@ export function createExplorerPreview(book, { editorial = false } = {}) {
   function stopIntro() {
     if (!intro) return;
     clearTimeout(intro.timeout);
+    intro.frame.pause();
+    intro.position = intro.frame.currentTime;
+    intro.slot.dataset.position = String(intro.position);
     intro.frame.remove();
     intro.slot.dataset.state = 'idle';
     intro.slot.querySelector('[data-mission-intro-start]').hidden = false;
-    intro.slot.querySelector('[data-mission-intro-status]').textContent = 'Introduction stopped. Load it again or open it in a separate tab.';
+    intro.slot.querySelector('[data-mission-intro-status]').textContent = 'Introduction paused. Play it again or open it in a separate tab.';
     intro = null;
   }
 
@@ -66,30 +69,32 @@ export function createExplorerPreview(book, { editorial = false } = {}) {
   function startIntro(slot) {
     if (!isVisible(slot) || intro?.slot === slot) return;
     stopIntro();
-    const frame = document.createElement('iframe');
-    frame.title = 'The Doe Project — illustrated wildfire mission with the doe';
-    frame.src = 'https://polite-tree-06ae32c10.3.azurestaticapps.net/intro/';
-    frame.allow = 'fullscreen';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'no-referrer';
+    const frame = document.createElement('video');
+    frame.setAttribute('aria-label', 'The Doe Project — illustrated wildfire mission with the doe');
+    frame.src = new URL('./art/doe-opening-short.mp4', import.meta.url).href;
+    frame.poster = new URL('./art/doe-opening-short-poster.jpg', import.meta.url).href;
+    frame.controls = true;
+    frame.playsInline = true;
+    frame.preload = 'metadata';
     const status = slot.querySelector('[data-mission-intro-status]');
     const failIntro = () => {
       if (intro?.frame !== frame) return;
       stopIntro();
       slot.dataset.state = 'error';
       status.classList.remove('sr-only');
-      status.textContent = 'The external introduction could not be loaded. Retry or use the separate-tab link.';
+      status.textContent = 'The introduction could not be loaded. Retry or use the separate-tab link.';
     };
     slot.dataset.state = 'loading';
     status.classList.add('sr-only');
     status.textContent = 'Loading the opening film…';
     slot.querySelector('[data-mission-intro-start]').hidden = true;
     intro = { slot, frame, timeout: setTimeout(failIntro, 30000) };
-    frame.addEventListener('load', () => {
+    frame.addEventListener('loadedmetadata', () => {
       if (intro?.frame !== frame) return;
       clearTimeout(intro.timeout);
       slot.dataset.state = 'ready';
-      status.textContent = 'Use the film’s play, pause and timeline controls. Sound is off unless you enable it. If the film is unavailable, use the separate-tab link.';
+      if (slot.dataset.position) frame.currentTime = Math.min(Number(slot.dataset.position), frame.duration);
+      status.textContent = 'Use the film’s play, pause and timeline controls. This short film has no audio.';
     });
     frame.addEventListener('error', failIntro);
     slot.insertBefore(frame, status);
