@@ -81,6 +81,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,[
 .technical-copy .technical-art img{max-height:300px}
 .technical-copy>.diagram-shell,.technical-copy>.table-scroll{clear:both}
 .web-reader .sequence-body .doe-document .wide{left:50%;margin-left:0;transform:translateX(-50%)}
+.doe-document .azure-source-plates{margin:28px 0;border:1px solid var(--line);background:var(--card)}
+.doe-document .azure-source-plates>summary{padding:14px 18px;color:var(--green);font:600 17px/1.5 var(--serif);cursor:pointer}
+.doe-document .azure-source-plates[open]>summary{border-bottom:1px solid var(--line)}
+.doe-document .azure-source-plates-note{margin:16px 18px;color:var(--muted);font:14px/1.7 "Segoe UI",Arial,sans-serif}
+.doe-document .azure-source-plates-images{display:grid;gap:0}
+.doe-document .azure-source-plates-images a,.doe-document .azure-source-plates-images img{display:block;width:100%;height:auto}
 .section-label,.eyebrow{display:block;font:11px/1.6 Consolas,monospace;letter-spacing:1.1px;text-transform:uppercase;color:var(--green);margin:28px 0 12px}
 .sequence-body figure{margin:40px 0}
 .sequence-body .doe-vignette{width:100%;max-width:720px;margin:40px auto 16px;break-inside:avoid}
