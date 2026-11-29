@@ -1,0 +1,15 @@
+{
+  "name": "frontier-engineering-notebook",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "prepare:data": "node sync-dataset.mjs",
+    "prepare:explorer": "node prepare-explorer.mjs",
+    "dev": "node sync-dataset.mjs && node server.mjs",
+    "start": "node sync-dataset.mjs && node server.mjs",
+    "prepare:manuscript": "node compile-manuscript.mjs",
+    "prepare:doe": "node compile-doe-chapter.mjs",
+    "test": "node sync-dataset.mjs && node compile-manuscript.mjs --check && node compile-doe-chapter.mjs --check && node --test"
+  }
+}

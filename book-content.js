@@ -3,9 +3,9 @@ import { createManuscriptBook, manuscriptChapters } from './manuscript-content.j
 export const publication = Object.freeze({
   eyebrow: 'ILLUSTRATED WHITE PAPER · 2026',
   title: 'The Doe Project',
-  subtitle: 'Coordinating Earth Observation with AI Agents',
+  subtitle: 'Agentic Earth-Observation Tasking and Downlink for Space Operator',
   author: 'Lucile Jeanneret',
-  description: 'When a wildfire spreads or a river floods, satellite images can help emergency teams see what is happening and decide where to act. But getting those images to the people who need them takes time—while the situation on the ground keeps changing.',
+  description: 'Exploring the potential of AI agents to transform Earth observation operations, from mission planning to image delivery.',
 });
 export const bookTitle = `${publication.title} — ${publication.subtitle}`;
 
@@ -722,7 +722,7 @@ export function createSupportingBook(data) {
   const pages = [
     { id: 'cover', title: 'Cover', type: 'front', label: '—', left:
       `<span class="cover-eyebrow">${publication.eyebrow}</span><h1>${publication.title}<em>${escape(publication.subtitle)}</em></h1>${p(publication.description)}<p class="publication-byline">${publication.author}</p><a class="ink-button" href="#title-page">Begin reading <span aria-hidden="true">→</span></a>`,
-      right: '<img class="cover-art" src="./art/earth-sketch-complete-reading.webp" alt="Graphite study of Earth, complete satellites, orbital paths and a ground antenna.">', className: 'cover', leftClass: 'cover-left', rightClass: 'cover-right' },
+      right: '<img class="cover-art" src="./art/earth-sketch-complete-reading.webp" alt="Graphite illustration of Earth with a wildfire marker, satellites in orbit and a ground dish for receiving a downlink.">', className: 'cover', leftClass: 'cover-left', rightClass: 'cover-right' },
     { id: 'title-page', title: 'Title page', type: 'front', label: 'i', left:
       heading('Earth observation', 'Planning an<br>Earth-observation<br><em>mission.</em>') +
       figure('ground-station.webp', 'Graphite study of a ground-station antenna in an Arctic landscape.', 'FRONTISPIECE — A ground station receives data during a satellite contact.', 'full-art'),

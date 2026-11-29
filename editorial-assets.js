@@ -8,6 +8,16 @@ const brief = (file, objective, subject, composition, elements, ratio, caption, 
 });
 
 export const assetBriefs = [
+  {
+    ...brief('attica-sentinel-2-2024-reading.webp', 'Connect the historical wildfire introduction with an actual observation.', 'Attica wildfire viewed by Sentinel-2 on 12 August 2024', 'Complete two-scale satellite scene beside the introduction; preserve institutional credits and both map panels, with the full original accessible.', ['Athens', 'smoke plume', 'fire fronts', 'burnt area', 'original institutional credits'], '1400:760', 'Attica, 12 August 2024, 09:05 UTC. European Union, Copernicus Sentinel-2 imagery; contains modified Copernicus Sentinel data 2024.', 'Sentinel-2 view of the Attica wildfire with smoke over Athens and red fire fronts.', 'Natural colour combined with shortwave infrared, not a purely natural-colour photograph, a Meridian acquisition or an extra CEMS mapping product.', 'real-satellite-imagery'),
+    inspected: '29 November 2026',
+    rationale: 'Downloaded from a documented Copernicus image via Wikimedia Commons, verified its date and attribution terms, and inspected the complete original scene in its uncropped reading copy.',
+  },
+  {
+    ...brief('attica-aqua-2024-reading.webp', 'Show the regional extent of smoke from the same historical event.', 'Aqua MODIS view of Greece on 12 August 2024', 'Complete regional scene alongside the wildfire introduction, with its original accessible; no crop, filter or inferred fire extent.', ['Greece', 'Attica smoke plume', 'active-fire markers'], '1400:1094', 'Greece, 12 August 2024. MODIS Land Rapid Response Team, NASA GSFC; public-domain image.', 'Aqua MODIS view of Greece showing smoke from the Attica wildfire and active-fire markers.', 'Acquisition is 12 August, not the gallery publication date of 15 August. Historical satellite imagery, not a ground photograph, Meridian mission or CEMS product.', 'real-satellite-imagery'),
+    inspected: '29 November 2026',
+    rationale: 'Verified the acquisition date, NASA author credit and public-domain designation on Wikimedia Commons, and inspected the complete scene in its uncropped reading copy.',
+  },
   ...[
     ['clearing', 'Give the observation lifecycle a living subject.', 'Doe standing in a pine clearing', ['one adult doe', 'four grounded hooves', 'upright ears', 'pale rump patch', 'pine and ferns'], 'A life beneath the orbit. Fictional graphite study.', 'Graphite doe standing in a pine clearing.', 'first character reference: the approved doe-standing sprite from the opening film'],
     ['listening', 'Reconnect response delays with conditions on the ground.', 'The same doe listening toward distant smoke', ['same doe morphology', 'head turned back', 'four grounded hooves', 'distant light smoke', 'matching pine clearing'], 'While plans change, life on the ground continues. Fictional study, not the Varnavas landscape.', 'Graphite doe listening, with faint smoke beyond the distant treeline.', 'reference: the first clearing drawing'],

@@ -6,6 +6,8 @@ import { legacyAnchors, orbitTypeDrawing } from './manuscript-content.js';
 import { createMissionInteractions } from './mission-interactions.js';
 import { enhanceProcessIllustrations } from './process-illustrations.js';
 import { enhanceAtticaTimeline } from './attica-timeline.js';
+import { doeSprites } from './doe-chapter-data.js';
+import { initializeDoeChapter } from './doe-chapter-runtime.js';
 
 const root = document.querySelector('#reading-content');
 enhanceAtticaTimeline(root);
@@ -133,12 +135,12 @@ function renderSection(section) {
     const source = fragment(section.left + section.right);
     const hero = document.createElement('section');
     hero.id = 'cover';
-    hero.className = 'hero';
+    hero.className = 'hero hero-cover';
     hero.tabIndex = -1;
     hero.setAttribute('aria-labelledby', 'hero-title');
     const paragraph = source.querySelector('p');
     const image = source.querySelector('img');
-    hero.innerHTML = `<div class="hero-copy"><span class="eyebrow">${escape(publication.eyebrow)}</span><h1 id="hero-title">${escape(publication.title)}<em>${escape(publication.subtitle)}</em></h1><p class="publication-byline">${escape(publication.author)}</p></div><div class="hero-art print-only"></div>`;
+    hero.innerHTML = `<div class="hero-art"></div><div class="hero-copy"><span class="eyebrow">${escape(publication.eyebrow)}</span><h1 id="hero-title">${escape(publication.title)}<em>${escape(publication.subtitle)}</em></h1><p class="publication-byline">${escape(publication.author)}</p></div><a class="cover-scroll" href="#trailer" aria-label="Continue to the opening story"><span aria-hidden="true">↓</span></a>`;
     hero.querySelector('.publication-byline').before(paragraph);
     hero.querySelector('.hero-art').append(image);
     enhanceImages(hero, true);
@@ -159,6 +161,10 @@ function renderSection(section) {
   article.innerHTML = `${header}<div class="sequence-body"><div class="sequence-prose"></div></div>`;
   const prose = article.querySelector('.sequence-prose');
   prose.append(fragment(section.left + section.right));
+  if (section.doe) {
+    if (section.id === 'introducing-doe') prose.prepend(fragment(doeSprites));
+    return article;
+  }
   if (isPartBody) {
     for (const details of [...prose.querySelectorAll(':scope>details.supporting-note')]) {
       const subsection = document.createElement('section');
@@ -667,6 +673,7 @@ async function initialize() {
     renderReadingPages();
     mission = createMissionInteractions(root, data);
     mission.renderInto(root);
+    initializeDoeChapter(root);
     buildNavigation();
   } catch (error) {
     console.error('Unable to load the editorial white paper:', error);

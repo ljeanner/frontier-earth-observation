@@ -1,4 +1,4 @@
-# The Doe Project — Coordinating Earth Observation with AI Agents
+# The Doe Project — Agentic Earth-Observation Tasking and Downlink for Space Operator
 
 **Lucile Jeanneret**
 
@@ -185,10 +185,6 @@ A physically feasible acquisition can still fail the customer's acceptance crite
 Urgent requests must also be assessed against existing commitments. The application queues retain the established flood, maritime-surveillance and agricultural requests alongside the wildfire example. Their different needs explain why changing one plan can require several teams to revisit reservations and approvals.
 
 ### Explore the constellation independently
-
-The Earth Observation Explorer also allows us to examine Meridian's constellation independently of the wildfire mission, compare its optical and radar satellites, follow their orbital paths and explore the ground stations available to receive their observations. Use the full Explorer to inspect observation opportunities, weather and the existing customer requests; the packaged globe provides a lighter orbital view without launching the wildfire mission.
-
-The packaged preview runs at 60× speed, not live positions, with exaggerated spacecraft sizes. Rotate or zoom the globe and pause playback to inspect the geometry; visibility in this illustration does not establish a feasible acquisition or compatible radio contact.
 
 ### What the historical products show
 

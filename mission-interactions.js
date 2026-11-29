@@ -178,6 +178,7 @@ function timeline(state, interactive = true) {
 export function createMissionInteractions(root, data, { onChange = () => {} } = {}) {
   let state = createMissionState(data);
   const views = new Map();
+  let businessOption = 0;
   let message = '';
   let messageWidget = null;
   let error = false;
@@ -403,7 +404,16 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
       <details data-mission-disclosure="revisit-history"><summary>Mission decisions</summary>${history(pilot())}</details><a href="#existing-architecture">Return to the wildfire in Meridian’s applications →</a>`;
     throw new Error(`Unknown mission widget: ${name}`);
   }
+  function renderBusinessChoices(container) {
+    for (const group of container.querySelectorAll('[data-business-choices]')) {
+      for (const button of group.querySelectorAll('[data-business-option]'))
+        button.setAttribute('aria-pressed', String(Number(button.dataset.businessOption) === businessOption));
+      for (const panel of group.querySelectorAll('[data-business-panel]'))
+        panel.hidden = Number(panel.dataset.businessPanel) !== businessOption;
+    }
+  }
   function renderInto(container) {
+    renderBusinessChoices(container);
     for (const slot of container.querySelectorAll('[data-mission-widget]')) {
       const currentMessage = slot.dataset.missionWidget === messageWidget ? message : '';
       const synthetic = slot.dataset.missionWidget === 'revisit'
@@ -434,6 +444,12 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
   root.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest('button');
+    if (button?.closest('[data-business-choices]') && button.dataset.businessOption !== undefined) {
+      businessOption = Number(button.dataset.businessOption);
+      renderBusinessChoices(root);
+      onChange();
+      return;
+    }
     const slot = button?.closest('[data-mission-widget]');
     if (!slot) return;
     const key = slot.dataset.missionWidget;
@@ -474,6 +490,18 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
     if (input.dataset.intakeCheck) checks[input.dataset.intakeCheck] = input.checked;
   });
   root.addEventListener('keydown', event => {
+    const choice = event.target.closest?.('[data-business-option]');
+    if (choice?.closest('.business-choice-selector')) {
+      const index = Number(choice.dataset.businessOption);
+      const next = { ArrowRight: (index + 1) % 3, ArrowLeft: (index + 2) % 3, Home: 0, End: 2 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const target = choice.closest('[data-business-choices]').querySelector(`[data-business-option="${next}"]`);
+      target.click();
+      target.focus({ preventScroll: true });
+      return;
+    }
     const button = event.target.closest?.('[data-operation-stage]');
     if (!button?.closest('.operation-selector')) return;
     const index = Number(button.dataset.operationStage);

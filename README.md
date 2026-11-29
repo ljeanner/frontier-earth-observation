@@ -1,6 +1,6 @@
 # The Doe Project
 
-*Coordinating Earth Observation with AI Agents*
+*Agentic Earth-Observation Tasking and Downlink for Space Operator*
 
 An illustrated, interactive architecture publication by **Lucile Jeanneret**.
 Meridian is a fictional Italian Earth-observation operator. The architecture is a
@@ -29,15 +29,34 @@ switching editions. Set `$env:PORT = '5195'` before startup for another local po
 ```powershell
 npm run prepare:data
 npm run prepare:manuscript
+npm run prepare:doe
 node compile-manuscript.mjs --check
+node compile-doe-chapter.mjs --check
 npm test
 ```
 
-`content\agentic-earth-observation-manuscript-v3.md` is the canonical narrative.
+`content\agentic-earth-observation-manuscript-v3.md` remains canonical for Parts
+I–II and the operational teaching component.
 The compiler emits exact paragraphs, part titles and the seven operational stage
 descriptions, teams, applications, inputs, outputs and dependencies. Composition
 must not introduce competing prose overrides. Edit the Markdown, not
 `manuscript-data.js`. Earlier v1/v2 manuscripts remain archived byte-for-byte.
+
+`content\meridian-doe-project-part3.html` is the unchanged supplied source for
+the entire replacement ending, including its technology references.
+`compile-doe-chapter.mjs` emits `doe-chapter-data.js`, `doe-chapter.css` and
+`doe-chapter-runtime.js`. The compiler retains the original agent-anatomy,
+animated architecture walkthrough, component dialogs and full-picture template.
+Styles and DOM queries are scoped; book replacements dispose observers, window
+listeners, timers and animation frames, and restore agent-anatomy selection.
+The full-picture preview mounts its ShadowRoot on a child span, not the native
+button; the button retains keyboard activation and opens the detailed dialog.
+The imported chapter inherits the publication's light-paper, graphite, sage and
+Georgia/Consolas visual system; source-level dark mode and duplicate type tokens
+are removed, while embedded provider pictograms remain unchanged.
+The architecture walkthrough retains the supplied flood example; the wildfire
+revisit is a separate section. Proposed resources and capabilities in the supplied
+chapter are not independently verified deployments.
 
 `sync-dataset.mjs` copies `..\meridian-dataset.json` unchanged to
 `data\meridian.json` and derives `mission-data.js` from the shared scenario and
@@ -51,16 +70,19 @@ explicitly.
 | --- | --- |
 | I — Observing Earth from Space | Observing Earth from Space; Meet Meridian |
 | II — Understanding Meridian's Operations | Wildfire and Explorer; Inside Meridian's Operations; Operational Constraints; A Business Decision |
-| III — The Doe Project: Engineering Agentic Operations | Introducing Doe; Why Agents; Five Agents; System Integration; Microsoft Foundry; Security and Governance; Target Architecture |
-| IV — From Design to Implementation | Accelerator availability and limitations |
+| III — The Doe Project | Introducing Doe; What is an AI agent?; Meridian's agent team; Design principles; Target architecture; Full picture; Deep dive; Wildfire revisit; Rollout; Build it yourself |
 
-Methodology, regulatory notes, current hosting, technical research, orbital
-concepts, historical evidence, glossary, references and image credits are
-separately navigable annexes, not another parallel mission narrative.
-There are fourteen main sections. Stable source identifiers are intentionally
-non-sequential; reading order and part titles come from the Markdown.
+The supplied technology references replace the former annexes in the reading
+journey. Earlier methodology, regulatory notes, hosting, technical research,
+orbital concepts, historical evidence, glossary and image credits remain in
+`supporting-research.html` only to support citations in the unchanged opening.
+There are sixteen main sections across three parts. The second wildfire section
+uses `#agentic-wildfire`, distinct from the retained historical `#wildfire`.
+The business decision uses three aligned option buttons with the selected
+description below. Both editions support keyboard selection; print retains all
+three descriptions.
 
-## Consolidation audit
+## Earlier consolidation audit
 
 The revision inspected the HTML shells; editorial and book renderers; current
 Markdown and compiler; operational data, state machine and interfaces; process
@@ -180,13 +202,14 @@ Local source inspection found:
   submission and evaluation work. These are not verified L3/L4 operational autonomy.
 
 No accessible distribution repository or complete integrated accelerator release
-has been verified. The published article therefore contains an explicit status
-placeholder, not an unverified repository link, download or deployment promise.
+has been verified. The earlier edition therefore contained an explicit status
+placeholder. The supplied replacement is retained as authored; its resource
+references do not establish an available, tested distribution package.
 No separate second-part Doe film or additional approved production topology was
 found. Reuse the complete original opening; do not invent URLs, recreate the
 film or silently promote a prototype to production.
 
-Main Foundry guidance includes task-specific model comparison, tool/result
+Supplied Foundry guidance includes task-specific model comparison, tool/result
 evaluation, regression datasets, human approval, prompt-injection boundaries,
 traceability and processing geography. The current official regional/model
 references are linked inline; older technical research retains its dated
@@ -195,14 +218,20 @@ geography-based deployments are not interchangeable sovereignty guarantees.
 
 ## Artwork, editions and access
 
-The original `art\doe-opening-original.gif` remains byte-identical:
-SHA-256 `d26b7a0bc677f7594b5bc0a60f9e4234ec6039b9200ef8a8f9f5eb64f03d6e17`,
-640 × 360, no recompression, transcoding, upscaling or invented audio.
-The three existing doe studies now accompany the business decision, Doe
-transition and accelerator. Their full originals, reading copies and provenance
-are retained. Meridian's logo, Rome offices and location map remain unchanged.
+The user-provided `art\doe-opening-original.gif` is retained byte-identically:
+SHA-256 `2c9b72eaf4024d0842bb4d5e80ef00c5b625b79503e4c385ef39df98048669e7`,
+640 × 360, 280 frames over 30.1 seconds; no recompression, transcoding,
+upscaling or invented audio.
+The listening doe still accompanies the business decision. The other existing
+studies remain on disk, but do not supplement the supplied replacement chapter.
+Their originals, reading copies and provenance are retained. Meridian's logo,
+Rome offices and location map remain unchanged.
 
-Nine historical maps and both real Sentinel examples retain originals,
+The wildfire introduction pairs its text with two actual satellite views from
+12 August 2024: Copernicus Sentinel-2 fire fronts and NASA Aqua MODIS smoke.
+Their source dates, spectral interpretation, reuse terms and credits are retained;
+they are not ground photographs, Meridian acquisitions or extra CEMS products.
+Nine historical maps and all four real satellite images retain originals,
 uncropped derivatives, dates, credits, hashes and scientific caveats.
 The cloud slider changes only the overlay on two copies of the same synthetic
 terrain. No scientific replacement image was generated.
@@ -232,14 +261,15 @@ gates, quality hold, recovery and local-server boundaries.
 `publication.test.mjs` is portable to the static publication checkout and uses
 the actual event controller without adding a DOM package.
 
-Browser-regression helpers are `check-editorial.mjs`,
+Earlier-edition browser-regression helpers are `check-editorial.mjs`,
 `check-mission-interactions.mjs`, `check-attica-timeline.mjs` and
-`check-book-layout.mjs`. Their selectors follow the redesigned structure; their
-old success reports do not validate this revision. Native tests are not evidence
+`check-book-layout.mjs`. Their old annex and agent-profile selectors require
+migration before use against the supplied ending; their earlier success reports
+do not validate this revision. Native tests are not evidence
 of a completed visual, mobile, print/PDF or book-pagination review. Browser
 opening was not authorised during this revision, so those checks remain pending.
 
 For static hosting, retain both HTML shells, local module/CSS imports, original
 GIF, `art`, packaged `operator-explorer` and prepared `data` together. Include
-the canonical Markdown/compiler for reproducibility. The local server binds
+both canonical sources and their compilers for reproducibility. The local server binds
 only `127.0.0.1` and uses an explicit public-resource allowlist.

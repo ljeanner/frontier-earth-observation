@@ -3,6 +3,7 @@ import { missionData } from './mission-data.js';
 import { sketch, spacecraft } from './process-illustrations.js';
 import { atticaHistoricalChapter, atticaBibliography, atticaProductGallery, atticaEvidenceNotes } from './attica-timeline.js';
 import { explorerEntries } from './explorer-preview.js';
+import { doeSections } from './doe-chapter-data.js';
 
 const ids = {
   1: 'industry', 2: 'meet-meridian', 10: 'wildfire', 8: 'existing-architecture',
@@ -11,33 +12,43 @@ const ids = {
   15: 'building-with-foundry', 19: 'security-governance', 20: 'target-architecture',
   21: 'accelerator',
 };
-const publishedSections = manuscriptSections;
-export const manuscriptChapters = manuscriptParts.map((title, part) => {
+const publishedSections = manuscriptSections.filter(section => section.part < 2);
+export const manuscriptChapters = manuscriptParts.slice(0, 2).map((title, part) => {
   const sections = publishedSections.filter(section => section.part === part);
   return {
     number: String(part + 1).padStart(2, '0'), title, id: ids[sections[0].number],
     sections: sections.map(section => [ids[section.number], section.title]),
   };
 });
+manuscriptChapters.push({
+  number: '03', title: 'The Doe Project', id: 'introducing-doe',
+  sections: doeSections.filter(section => section.id !== 'references').map(section => [section.id, section.title]),
+});
 
 export const legacyAnchors = Object.freeze({
   'customer-request': 'existing-architecture', 'observation-lifecycle': 'existing-architecture',
-  'mission-debrief': 'existing-architecture', 'deployment-and-evaluation': 'building-with-foundry',
+  'mission-debrief': 'existing-architecture', 'deployment-and-evaluation': 'implementation-rollout',
   'orbital-network': 'operational-constraints', 'sensors-and-customers': 'operational-constraints',
   customers: 'meet-meridian',
   couverture: 'cover', 'page-de-garde': 'cover', 'title-page': 'cover',
-  resume: 'methodology', abstract: 'methodology', sommaire: 'contents',
-  industrie: 'industry', contraintes: 'regulatory-notes', regulation: 'regulatory-notes',
-  'rights-and-data': 'regulatory-notes', 'safety-and-approval': 'regulatory-notes',
+  resume: 'business-case', abstract: 'business-case', sommaire: 'contents',
+  industrie: 'industry', contraintes: 'operational-constraints', regulation: 'operational-constraints',
+  'rights-and-data': 'operational-constraints', 'safety-and-approval': 'design-principles',
   existant: 'existing-architecture', 'business-applications': 'existing-architecture',
   'current-planning': 'existing-architecture', 'information-boundaries': 'existing-architecture',
   accelerateur: 'accelerator', incendie: 'wildfire', 'mission-lab': 'wildfire',
   challenges: 'operational-constraints', 'operational-bottlenecks': 'operational-constraints', 'continuous-planning': 'agent-responsibilities',
-  'hybrid-connectivity': 'system-integration', 'autonomy-and-mcp': 'agent-responsibilities',
-  'foundry-dataset': 'building-with-foundry', 'foundry-deployment': 'building-with-foundry',
-  'foundry-runtime': 'building-with-foundry', 'foundry-safeguards': 'security-governance',
-  'foundry-operations': 'security-governance', glossaire: 'glossary', definitions: 'glossary',
-  sources: 'references', colophon: 'image-credits', 'publication-notes': 'methodology',
+  'hybrid-connectivity': 'target-architecture', 'autonomy-and-mcp': 'agent-responsibilities',
+  'foundry-dataset': 'target-architecture', 'foundry-deployment': 'target-architecture',
+  'foundry-runtime': 'target-architecture', 'foundry-safeguards': 'design-principles',
+  'foundry-operations': 'implementation-rollout', glossaire: 'operational-constraints', definitions: 'operational-constraints',
+  sources: 'references', colophon: 'references', 'publication-notes': 'business-case',
+  'system-integration': 'target-architecture', 'building-with-foundry': 'target-architecture',
+  'security-governance': 'design-principles', 'technical-notes': 'architecture-deep-dive',
+  'regulatory-notes': 'operational-constraints', 'architecture-notes': 'existing-architecture',
+  'orbital-notes': 'industry', 'historical-attica': 'wildfire', glossary: 'operational-constraints',
+  'historical-evidence': 'wildfire',
+  methodology: 'business-case', 'image-credits': 'references',
   quatrieme: 'back-cover',
 });
 
@@ -49,6 +60,18 @@ export const inline = text => escape(text)
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
 const prose = (section, blocks = section.blocks) => `<div class="manuscript-prose" data-manuscript="${section.number}">${blocks.map(block =>
   block.startsWith('### ') ? `<h3>${inline(block.slice(4))}</h3>` : `<p>${inline(block)}</p>`).join('')}</div>`;
+function businessChoices(section) {
+  const starts = section.blocks.flatMap((block, index) => block.startsWith('### ') ? [index] : []);
+  if (starts.length !== 3) throw new Error('The business decision requires three canonical options.');
+  return prose(section, section.blocks.slice(0, starts[0])) +
+    `<section class="business-choice-switcher" data-business-choices aria-label="Compare strategic options">
+      <nav class="business-choice-selector" aria-label="Strategic options">${starts.map((start, index) =>
+        `<button type="button" id="business-choice-${index}" data-business-option="${index}" aria-pressed="${index === 0}" aria-controls="business-option-${index}" aria-label="Option ${index + 1}: ${escape(section.blocks[start].slice(4))}">Option ${index + 1}</button>`).join('')}</nav>
+      ${starts.map((start, index) => `<section class="business-option" id="business-option-${index}" data-business-panel="${index}" aria-labelledby="business-choice-${index}" ${index === 0 ? '' : 'hidden'}>
+        ${prose(section, section.blocks.slice(start, starts[index + 1] ?? section.blocks.length - 1))}
+      </section>`).join('')}
+    </section>` + prose(section, section.blocks.slice(-1));
+}
 const plate = html => html.replace(/<span class="section-label">[\s\S]*?<\/span>/, '').replace(/<h2>[\s\S]*?<\/h2>/, '');
 const widget = (name, variant = '') => `<section class="mission-widget" data-mission-widget="${name}"${variant ? ` data-variant="${variant}"` : ''} aria-label="${escape(name.replace(/-/g, ' '))}"><p>Preparing the shared teaching scenario…</p></section>`;
 const image = (file, alt, caption, extra = '') => `<figure class="manuscript-illustration ${extra}"><img src="./art/${file}" alt="${escape(alt)}"><figcaption>${caption}</figcaption></figure>`;
@@ -236,12 +259,16 @@ export function createManuscriptBook(data, supporting, helpers) {
   art[3] = '';
   art[8] = widget('operations') + noteLink('architecture-notes', 'Current hosting and operational authority');
   const trailer = { id: 'trailer', title: 'The opening story', type: 'front', label: '—', left: '', right: `<section class="mission-intro" aria-label="The illustrated opening story">
+    <div class="mission-intro-copy">
+      <p>Through the example of a wildfire response, this white paper examines the operational challenges faced by satellite operators, from coordinating competing observation requests to managing acquisitions, downlinks and image processing. It explores how AI agents can support decision-making, improve coordination and reduce the time it takes to deliver critical information to those working to protect our planet.</p>
+      <p>A forest can take decades to grow and only a few hours to burn. For the wildlife that lives there, a fire can mean losing an entire habitat.</p>
+      <p>Satellite imagery can help emergency services understand how a fire is spreading and decide where to intervene. But obtaining that information takes time. And while teams are working to deliver it, hectares of forest are disappearing.</p>
+      <p>When it comes to protecting our forests and their biodiversity, 24 hours can change everything.</p>
+    </div>
     <div class="mission-intro-slot" data-mission-intro-featured data-state="idle">
       <button type="button" data-mission-intro-start hidden>Reload the film</button>
       <p class="sr-only" data-mission-intro-status role="status">Loading the original animated GIF. No audio.</p>
     </div>
-    <p>A forest is burning. From space, a satellite may help emergency teams understand the extent of the damage. Follow the people and systems that turn an urgent request into a usable map. This fictional film is not a reconstruction of the 2024 Varnavas fire.</p>
-    <p><a href="./art/doe-opening-original.gif" target="_blank" rel="noopener noreferrer">Open the original GIF in a separate tab</a> · <a class="start-reading" href="#industry">Discover Meridian’s world →</a></p>
     </section>` };
   art[11] = noteLink('methodology', 'Financial assumptions and KPI methodology') +
     doeVignette('listening', 'The same graphite doe raises her head and turns to listen; a faint plume of smoke rises beyond the distant treeline.', 'While plans change, life on the ground continues. Fictional study, not the Varnavas landscape.');
@@ -279,11 +306,11 @@ export function createManuscriptBook(data, supporting, helpers) {
     ].map(([id, title]) => `<a href="#${id}">${title}</a>`).join('')}</nav>`;
 
   const cover = { ...old('cover') };
-  cover.left = cover.left.replace(/<p>When a wildfire[\s\S]*?<\/p>/, '<p>Follow an urgent Earth observation mission: from a wildfire alert to a usable satellite image. Discover the decisions, delays and technology behind it.</p>');
+  cover.left = cover.left.replace(/<p>When a wildfire[\s\S]*?<\/p>/, '<p>Exploring the potential of AI agents to transform Earth observation operations, from mission planning to image delivery.</p>');
   cover.left = cover.left.replace('<a class="ink-button" href="#title-page">Begin reading <span aria-hidden="true">→</span></a>', '<a class="ink-button" href="#trailer">Enter the story →</a>');
   const pages = [cover, trailer,
     { id: 'contents', title: 'Contents · I', type: 'front', label: 'i', contents: [0, 1] },
-    { id: 'contents-continued', title: 'Contents · II', type: 'front', label: 'iii', contents: [2, 3] },
+    { id: 'contents-continued', title: 'Contents · II', type: 'front', label: 'iii', contents: [2] },
   ];
   for (const section of publishedSections) {
     const chapter = manuscriptChapters[section.part];
@@ -291,11 +318,12 @@ export function createManuscriptBook(data, supporting, helpers) {
     let right = art[section.number] ?? '';
     if (section.number === 2) left = meridianCompany(section);
     if (section.number === 8) left = prose(section, section.blocks.slice(0, section.blocks.findIndex(block => block.startsWith('### '))));
+    if (section.number === 11) left = businessChoices(section);
     if (section.number === 3) {
       const additions = {
         '### Instruments and the information they produce': plate(helpers.sensorExamples()),
         '### Weather, quality and competing work': plate(helpers.comparisonPlate()),
-        '### Explore the constellation independently': plate(helpers.explorerPlate()).replace('https://polite-tree-06ae32c10.3.azurestaticapps.net/', explorerEntries.free),
+        '### Explore the constellation independently': `<p><a class="explorer-open" href="${explorerEntries.free}" target="_blank" rel="noopener noreferrer">Open the full Explorer ↗</a></p>`,
         '### What the historical products show': `<details class="supporting-note"><summary>Inspect the historical observation products and credits</summary>${atticaProductGallery()}</details>`,
       };
       left = '';
@@ -310,7 +338,17 @@ export function createManuscriptBook(data, supporting, helpers) {
       right = '';
     }
     if (section.number === 10) {
-      left = prose(section);
+      left = `<div class="wildfire-introduction"><div class="wildfire-copy">${prose(section)}</div>
+        <aside class="wildfire-photographs" aria-label="Historical satellite images of the Attica wildfire">
+          <figure class="manuscript-illustration wildfire-evidence-photo">
+            <a href="./art/attica-sentinel-2-2024-original.webp" target="_blank" rel="noopener noreferrer"><img src="./art/attica-sentinel-2-2024-reading.webp" alt="Sentinel-2 view of the Attica wildfire, with smoke over Athens and red fire fronts north-east of the city." width="1400" height="760"></a>
+            <figcaption><strong>Attica, 12 August 2024 · 09:05 UTC.</strong> Sentinel-2 combines natural colour and shortwave infrared to reveal fire fronts in red and burnt areas in dark brown. European Union, Copernicus Sentinel-2 imagery; contains modified Copernicus Sentinel data 2024. <a href="https://eu-space.europa.eu/node/2446">Source</a> · <a href="https://commons.wikimedia.org/wiki/File:Major_wildfire_rages_out_of_control_on_the_fringes_of_Athens,_Greece_(Copernicus_2024-08-13).webp">Reuse terms</a>.</figcaption>
+          </figure>
+          <figure class="manuscript-illustration wildfire-evidence-photo">
+            <a href="./art/attica-aqua-2024-original.jpg" target="_blank" rel="noopener noreferrer"><img src="./art/attica-aqua-2024-reading.webp" alt="Aqua MODIS regional view of Greece showing a smoke plume from the Attica wildfire and red active-fire markers." width="1400" height="1094"></a>
+            <figcaption><strong>Greece, 12 August 2024.</strong> Aqua MODIS shows the smoke plume at regional scale; red markers identify detected active fires. MODIS Land Rapid Response Team, NASA GSFC. <a href="https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2024-08-15">Source</a> · <a href="https://commons.wikimedia.org/wiki/File:East_Attica_Wildfire,_Greece_(MODIS_2024-08-15).jpg">Public-domain image and credit</a>.</figcaption>
+          </figure>
+        </aside></div>`;
       right = `<section class="illustration-plate explorer-plate wildfire-explorer wide-block" aria-label="Explore the wildfire mission">
         <h3>Explore the wildfire mission</h3>
         <div class="explorer-slot" data-wildfire-explorer data-state="idle">
@@ -324,7 +362,9 @@ export function createManuscriptBook(data, supporting, helpers) {
       id: ids[section.number], title: section.title, type: 'chapter', chapter: chapter.number,
       chapterTitle: chapter.title, sectionNumber: String(section.number).padStart(2, '0'),
       sequenceNumber: section.number, part: section.part, opening: chapter.id === ids[section.number],
-      left, right, className: 'narrative manuscript-sequence',
+      left: left.replace(/href="#(methodology|regulatory-notes|architecture-notes|technical-notes|orbital-notes|historical-evidence|glossary|references|image-credits)"/g, 'href="./supporting-research.html#$1"'),
+      right: right.replace(/href="#(methodology|regulatory-notes|architecture-notes|technical-notes|orbital-notes|historical-evidence|glossary|references|image-credits)"/g, 'href="./supporting-research.html#$1"'),
+      className: 'narrative manuscript-sequence',
     });
   }
   const methodology = supportingPage('methodology', 'Methodology and business assumptions', [
@@ -355,6 +395,8 @@ export function createManuscriptBook(data, supporting, helpers) {
   const imageCredits = { ...old('image-credits'), left: '', right: matrix(['Image', 'Source and credit', 'Note'], [
     ['Optical example, Rome', 'European Union, Copernicus Sentinel-2 (2023), processed by @DEFIS_EU', 'Resized, not cropped'],
     ['Radar example, central Italy', 'Contains modified Copernicus Sentinel data (2018), processed by ESA; <a href="https://creativecommons.org/licenses/by-sa/3.0/igo/">CC BY-SA 3.0 IGO</a>', 'False colours; resized, not cropped'],
+    ['Attica wildfire, Sentinel-2, 12 August 2024', 'European Union, Copernicus Sentinel-2 imagery. Contains modified Copernicus Sentinel data 2024. <a href="https://eu-space.europa.eu/node/2446">Source</a> · <a href="https://commons.wikimedia.org/wiki/File:Major_wildfire_rages_out_of_control_on_the_fringes_of_Athens,_Greece_(Copernicus_2024-08-13).webp">Reuse terms</a>', 'Natural colour with shortwave infrared; complete original and uncropped reading copy. Historical observation, not Meridian simulation or an additional CEMS mapping product'],
+    ['Attica wildfire, Aqua MODIS, 12 August 2024', 'MODIS Land Rapid Response Team, NASA GSFC. <a href="https://commons.wikimedia.org/wiki/File:East_Attica_Wildfire,_Greece_(MODIS_2024-08-15).jpg">Public-domain source and credit</a>', 'Regional smoke plume and active-fire markers; complete original and uncropped reading copy. Historical observation, not a Meridian acquisition'],
     ['Varnavas maps (9 images)', '© 2024 European Union, Copernicus EMS, EMSR746. <a href="https://storymaps.arcgis.com/stories/e72e6348c2f04c1f80e934345e796feb">Official CEMS source</a>', 'Complete originals and embedded imagery credits retained. Published maps, not raw commercial scenes. Confirm CEMS reuse terms before republication'],
     ['Graphite illustrations, doe studies, Meridian identity, office and Rome map', 'AI-generated for this article, November 2026', 'Conceptual, not real facilities or evidence of a rescue. Logo margins trimmed; other reading copies proportionally resized'],
     ['Foundry agent roster', 'AI-generated reconstruction of a Foundry screenshot', 'Not a live status view'],
@@ -369,7 +411,16 @@ export function createManuscriptBook(data, supporting, helpers) {
     { title: 'Stored observations and receiving contacts', left: '<p>Direct-to-ground reception requires station visibility, compatible communication equipment and an available antenna. Stored volume and transmission capacity constrain the transfer. Relay satellites offer another path only for appropriately equipped spacecraft; no relay capability is assumed for Meridian.</p>', right: image('satellite-downlink-reading.webp', 'Satellite transmitting stored observations to a ground antenna.', 'A radio downlink is distinct from the instrument’s observation footprint.') },
   ]);
   const historical = { id: 'historical-evidence', title: 'Historical wildfire evidence', type: 'back', label: 'NOTE', left: '<p>Published CEMS timestamps and derived intervals, not a reconstruction of individual ground-processing activities.</p>', right: atticaHistoricalChapter({ includeMaps: false }) + `<details class="supporting-note"><summary>Evidence qualifications and source methodology</summary>${atticaEvidenceNotes()}</details>` };
-  pages.push(methodology, regulatory, architecture, technical, orbital, historical, glossary, references, imageCredits);
+  for (const [index, section] of doeSections.entries()) {
+    const isReferences = section.id === 'references';
+    pages.push({
+      id: section.id, title: section.title, type: isReferences ? 'back' : 'chapter',
+      chapter: isReferences ? undefined : '03', chapterTitle: 'The Doe Project',
+      sectionNumber: String(index + 7).padStart(2, '0'), part: isReferences ? -1 : 2,
+      opening: index === 0, left: section.html, right: '', doe: true,
+      className: 'narrative doe-sequence',
+    });
+  }
   pages.push({
     id: 'back-cover', title: 'Publication', type: 'back', label: '—',
     left: image('earth-sketch-complete-reading.webp', 'Complete Earth-observation illustration.', 'Conceptual illustration; see image credits.'),
@@ -377,10 +428,10 @@ export function createManuscriptBook(data, supporting, helpers) {
   });
   pages.forEach((page, index) => {
     page.folio = index * 2 + 1;
-    if (page.type === 'back') {
+    if (page.type === 'back' && !page.doe) {
       page.left = cleanSupporting(page.left);
       page.right = cleanSupporting(page.right);
     }
   });
-  return { ...supporting, pages, chapters: manuscriptChapters.map(chapter => ({ ...chapter })), sequenceCount: publishedSections.length };
+  return { ...supporting, pages, chapters: manuscriptChapters.map(chapter => ({ ...chapter })), sequenceCount: manuscriptChapters.reduce((count, chapter) => count + chapter.sections.length, 0) };
 }

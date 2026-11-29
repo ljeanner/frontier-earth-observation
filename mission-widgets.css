@@ -13,6 +13,15 @@
 .web-reader .meridian-company-drawings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:24px}
 .web-reader .meridian-company-drawings figure{margin:0}
 .web-reader .meridian-company-drawings img{aspect-ratio:1400/933;object-fit:contain}
+.web-reader #wildfire .sequence-prose{max-width:none}
+.web-reader .wildfire-introduction{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:48px;align-items:start}
+.wildfire-copy,.wildfire-photographs{min-width:0}
+.wildfire-photographs{display:grid;gap:28px}
+.wildfire-photographs .wildfire-evidence-photo{margin:0}
+.wildfire-photographs img{display:block;width:100%;height:auto;object-fit:contain;max-height:none}
+.wildfire-photographs figcaption{margin-top:12px}
+@media(max-width:900px){.web-reader .wildfire-introduction{grid-template-columns:1fr;gap:28px}.wildfire-photographs{max-width:720px;margin-inline:auto}}
+@media print{.web-reader .wildfire-introduction{display:block}.wildfire-photographs{max-width:120mm;margin:8mm auto}.wildfire-evidence-photo{break-inside:avoid}}
 @media(max-width:800px){
   .web-reader .meridian-company-introduction{display:flex;flex-direction:column;gap:24px;align-items:stretch}
   .web-reader .meridian-company-plate .meridian-logo{max-width:320px}
@@ -43,6 +52,15 @@
 }
 .customer-uses,.business-choices,.coordination-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:32px 0}
 .customer-uses{grid-template-columns:repeat(3,minmax(0,1fr))}
+.business-choice-switcher{max-width:720px;margin:24px auto}
+.business-choice-selector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.business-choice-selector button{min-width:0;min-height:44px;padding:12px 8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:16px/1.5 "Segoe UI",sans-serif;cursor:pointer}
+.business-choice-selector button:hover{border-color:var(--green)}
+.business-choice-selector button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--paper)}
+.business-choice-selector button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.business-option[hidden]{display:none}
+.business-option h3,.business-option .prose-heading{margin-top:0}
+@media print{.business-choice-selector{display:none!important}.business-option[hidden]{display:block!important}.business-option{break-inside:avoid}}
 .customer-uses>section,.business-choices>section,.coordination-comparison>section{border-top:1px solid var(--line);padding-top:18px}
 .agent-ingredients,.permission-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .agent-ingredients .domain,.permission-levels .domain{display:block}

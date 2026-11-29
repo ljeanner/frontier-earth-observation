@@ -3,6 +3,8 @@ import { createExplorerPreview } from './explorer-preview.js';
 import { legacyAnchors } from './manuscript-content.js';
 import { createMissionInteractions } from './mission-interactions.js';
 import { enhanceAtticaTimeline } from './attica-timeline.js';
+import { doeSprites } from './doe-chapter-data.js';
+import { initializeDoeChapter } from './doe-chapter-runtime.js';
 
 const book = document.querySelector('#book');
 enhanceAtticaTimeline(book);
@@ -17,6 +19,8 @@ const stage = document.querySelector('.book-shell');
 const definitionDialog = document.querySelector('#definition-dialog');
 const aliases = legacyAnchors;
 let mission;
+let doeState = {};
+let disposeDoe = () => doeState;
 let pages = [];
 let chapters = [];
 let currentIndex = 0;
@@ -56,7 +60,7 @@ function contentsBody(page) {
   const continuation = pages.find(entry => entry.id === 'contents-continued');
   const left = `<span class="section-label">Contents / ${first ? 'I' : 'II'}</span><h2>${first ? 'Contents' : 'Contents<br><em>continued.</em>'}</h2>${renderContents(page.contents.slice(0, middle), pages)}`;
   const right = `<span class="section-label">${first ? 'Contents continued' : 'Case study & appendices'}</span>${renderContents(page.contents.slice(middle), pages)}${first ?
-    `<a class="text-button" href="#contents-continued">Parts III–IV and supporting material <span aria-hidden="true">→</span></a>` :
+    `<a class="text-button" href="#contents-continued">Part III and technology references <span aria-hidden="true">→</span></a>` :
     `<section class="toc-chapter"><h3>Supporting material</h3><ol class="toc-sections">${pages.filter(entry => entry.type === 'back').map(entry => `<li><a href="#${entry.id}" data-toc-section="${entry.id}"><span>${entry.title}</span><span class="toc-section-folio">${String(entry.folio).padStart(2, '0')}</span></a></li>`).join('')}</ol></section><a class="text-button" href="#contents">Parts I–II <span aria-hidden="true">←</span></a>`}`;
   return { left, right };
 }
@@ -67,7 +71,7 @@ function flowContent(page) {
   if (page.id === 'cover') {
     return `<section class="cover-page cover-left">${body.left}</section><section class="cover-page cover-right">${body.right}</section>`;
   }
-  const html = `${opening}${body.left}<div class="column-start"></div>${body.right}`;
+  const html = `${page.doe ? doeSprites : ''}${opening}${body.left}${page.doe ? '' : '<div class="column-start"></div>'}${body.right}`;
   const template = document.createElement('template');
   template.innerHTML = html;
   for (const image of template.content.querySelectorAll('img')) {
@@ -109,6 +113,7 @@ function measureBook() {
     let changed = false;
     for (const page of pages) {
       probe.innerHTML = `<div class="spread ${page.className ?? ''}"><div class="flow-window"><div class="page-flow">${flowContent(page)}</div></div></div>`;
+      const disposeProbe = page.doe ? initializeDoeChapter(probe, { state: doeState }) : () => {};
       const flow = probe.querySelector('.page-flow');
       const gap = parseFloat(getComputedStyle(flow).columnGap);
       const columnWidth = (parseFloat(getComputedStyle(flow).width) - gap * (visibleLeaves - 1)) / visibleLeaves;
@@ -118,6 +123,7 @@ function measureBook() {
       nextLayouts.set(page.id, { count, start });
       page.folio = start;
       start += padded;
+      disposeProbe();
     }
     totalLeaves = start - 1;
     if (!changed) break;
@@ -251,8 +257,10 @@ function renderPage() {
   if (definitionDialog.open) definitionDialog.close();
   if (initialNavigation || oldIndex !== currentIndex || !book.querySelector('.page-flow')) {
     explorerPreview.stop();
+    doeState = disposeDoe();
     book.innerHTML = renderContent(page);
     restoreInteractions();
+    disposeDoe = initializeDoeChapter(book, { state: doeState, onChange: refreshPagination });
   }
   document.title = page.id === 'cover' ? bookTitle : `${page.title} | ${bookTitle}`;
   document.querySelector('#breadcrumb').textContent = page.chapter ? `Part ${page.chapter} / ${page.title}` : page.title;
@@ -407,8 +415,10 @@ new ResizeObserver(() => {
     explorerPreview.stop();
     measureBook();
     currentLeaf = Math.min(Math.floor(currentLeaf / visibleLeaves) * visibleLeaves, Math.floor((layouts.get(pages[currentIndex].id).count - 1) / visibleLeaves) * visibleLeaves);
+    doeState = disposeDoe();
     book.innerHTML = renderContent(pages[currentIndex]);
     restoreInteractions();
+    disposeDoe = initializeDoeChapter(book, { state: doeState, onChange: refreshPagination });
     applyPagePosition();
     if (location.hash.slice(1).includes('~')) history.replaceState(null, '', `#${pageAddress()}`);
     if (definitionDialog.open && definitionCall) {

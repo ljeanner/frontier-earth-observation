@@ -43,7 +43,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,[
 .start-reading{display:inline-flex;align-items:center;gap:12px;min-height:44px;font:15px/1.5 "Segoe UI",Arial,sans-serif}
 #trailer{padding-top:12px;border-top:0}
 #trailer .mission-intro-slot{scroll-margin-top:128px}
-#trailer .mission-intro>p{max-width:var(--prose-width)}
+#trailer .mission-intro-copy{max-width:var(--prose-width);margin:0 auto 32px}
+#trailer .mission-intro-copy p:last-child{margin-top:28px;color:var(--green);font:clamp(20px,2vw,25px)/1.5 var(--serif)}
 .hero-art img{display:block;width:100%;height:auto;max-height:76svh;object-fit:contain;mix-blend-mode:multiply}
 .sequence{max-width:1280px;margin:auto;padding:96px 32px 80px;border-top:1px solid var(--line);scroll-margin-top:122px}
 .part-page{scroll-margin-top:112px}
@@ -381,3 +382,20 @@ body:has(dialog[open]){overflow:hidden}
   .web-reader .sequence{scroll-margin-top:100px}
   .technical-copy .technical-art{float:none;position:static;width:100%;max-width:560px;margin:24px 0!important}
 }
+.hero.hero-cover{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:none;min-height:calc(100svh - 112px);margin:0;padding:clamp(72px,12vh,128px) 24px clamp(88px,12vh,128px);overflow:hidden;background:#34352f}
+.hero-cover .hero-art{position:absolute;inset:0;z-index:0;width:auto;max-width:none;margin:0;overflow:hidden;background:#34352f}
+.hero-cover .hero-art::before{position:absolute;inset:-20px;content:"";background:url('./art/earth-sketch-complete-reading.webp') center/cover no-repeat;filter:blur(16px) brightness(.55) sepia(.18);transform:scale(1.04)}
+.hero-cover .hero-art .inspect-button{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;background:transparent;text-align:center}
+.hero-cover .hero-art img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;mix-blend-mode:normal;filter:brightness(.82)}
+.hero-cover::after{position:absolute;inset:0;z-index:1;content:"";background:linear-gradient(90deg,#efeee5f5 0%,#efeee5df 28%,#efeee59e 47%,#efeee526 66%,transparent 80%),linear-gradient(180deg,#efeee51a 0%,transparent 62%,#252c2738 100%);pointer-events:none}
+.hero-cover .hero-copy{z-index:2;width:min(580px,52vw);margin:0 auto 0 clamp(0px,5vw,100px);text-align:left;color:var(--ink)}
+.hero-cover .eyebrow{color:var(--green)}
+.hero-cover h1{margin:18px 0 20px;color:var(--ink);font-size:clamp(48px,5.7vw,82px);letter-spacing:-2px}
+.hero-cover h1 em{margin-top:12px;color:var(--green);font-size:.54em;letter-spacing:-.4px}
+.hero-cover .hero-copy>p{max-width:560px;margin:0 0 16px;color:#43513f;font:clamp(16px,1.45vw,20px)/1.65 var(--serif)}
+.hero-cover .hero-copy>.publication-byline{margin:18px 0 0;color:var(--ink);font-size:16px}
+.hero-cover .hero-art img{filter:brightness(.96)}
+.cover-scroll{position:absolute;bottom:18px;left:50%;z-index:2;display:grid;place-items:center;width:48px;height:48px;transform:translateX(-50%);color:var(--green);text-decoration:none;font:36px/1 var(--serif)}
+@media(max-width:800px){.hero.hero-cover{min-height:calc(100svh - 112px);padding:56px 22px 88px}.hero-cover .hero-copy{width:min(580px,76vw);margin-left:clamp(0px,3vw,24px)}.hero-cover h1{font-size:clamp(42px,8vw,64px)}.hero-cover h1 em{font-size:.58em}.hero-cover .hero-copy>p{font-size:17px}}
+@media(max-width:620px){.hero.hero-cover{min-height:calc(100svh - 116px);padding:40px 20px 80px}.hero-cover .hero-copy{width:100%;margin-left:0}.hero-cover h1{font-size:clamp(40px,10vw,58px)}.hero-cover h1 em{font-size:.56em}.hero-cover .hero-copy>.publication-byline{font-size:15px}}
+@media print{.hero.hero-cover{display:block;min-height:0;padding:0;background:white;color:var(--ink)}.hero-cover::after,.hero-cover .cover-scroll,.hero-cover .hero-art::before{display:none}.hero-cover .hero-art{position:relative;height:90mm;background:white}.hero-cover .hero-art img{max-height:90mm;filter:none}.hero-cover .hero-copy{padding-top:8mm;color:var(--ink)}.hero-cover .eyebrow,.hero-cover h1,.hero-cover h1 em,.hero-cover .hero-copy>p,.hero-cover .hero-copy>.publication-byline{color:var(--ink)}}
