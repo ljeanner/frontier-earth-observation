@@ -48,6 +48,18 @@ Understanding the technical and operational constraints of this process will hel
 
 The historical reference is [Copernicus EMS activation EMSR746](https://mapping.emergency.copernicus.eu/activations/EMSR746/). Its first acquisition occurred 2 h 09 after activation, and its first mapping product was published 12 h 05 after activation. These are intervals derived from published timestamps, not separately measured downlink, processing or quality-control durations. The [historical evidence annex](#historical-evidence) retains the source chronology.
 
+## 22 — Operational Latency: Where Does the Time Go?
+
+The Attica timeline documents 2 h 09 from activation to acquisition and 9 h 56 from acquisition to map delivery. It does not show how long any intermediate activity took, or how much time could have been avoided.
+
+The timeline spans 12 h 05 from activation at 06:56 UTC to map delivery at 19:01 UTC. The Sentinel-2 acquisition, at 10 m resolution, occurred at 09:05 UTC: 2 h 09 after activation, or 17.8% of the total. The remaining 9 h 56 represents 82.2%. The delivered delineation product identified 8,594.2 hectares of burned area. These intervals begin at service activation, not at the initial customer request.
+
+The published source does not break down the time spent on downlink, processing, analysis or quality control, or establish how much of the elapsed time could have been avoided.
+
+A typical operator workflow is illustrative, not a reconstruction of Copernicus activities. Sentinel-2 uses systematic acquisition planning, and this case does not establish that emergency retasking took place. Before acquisition, teams qualify requests, reconcile competing priorities and identify feasible observation windows. Agents could extract request details, flag missing information, compare priorities, check orbital and weather data, and propose plans for human review. Customer authorisation, contractual obligations, emergency escalation rules, orbits, cloud cover and sensor capabilities still constrain those choices.
+
+After acquisition, teams coordinate downlinks, process imagery, produce maps, assess quality and deliver approved products. Agents could coordinate contact schedules, track processing dependencies, orchestrate validated geospatial models, run checklist-based checks and automate notifications. Station visibility, bandwidth, onboard storage, processing capacity, image quality, model accuracy, expert validation, access controls and connectivity remain constraints. These opportunities are hypotheses to evaluate, not measured savings; physical constraints and operational decisions often overlap. All durations are calculated from the three published timestamps; no intermediate durations have been estimated.
+
 ## 08 — Inside Meridian's Operations
 
 The wildfire mission illustrates the different activities involved in producing a satellite observation, from identifying an acquisition opportunity to delivering information to the customer.
@@ -190,6 +202,22 @@ Urgent requests must also be assessed against existing commitments. The applicat
 
 The EMSR746 initial delineation, subsequent monitoring and damage assessment answered different operational questions. They used different acquisitions and resolutions; they are not interchangeable examples of a single product. The original published maps and their credits are retained below. Their chronology is analysed once, in the [historical evidence annex](#historical-evidence).
 
+## 23 — Evaluation and Business Impact
+
+The analysis below outlines what lower delivery latency and better use of existing capacity could mean for Meridian. Its targets, demand and pricing are assumptions for a fictional operator, not observed performance or a validated forecast. Meridian's existing 30-satellite constellation and three ground stations form the baseline. The proposed agentic architecture aims to deliver observations sooner, make better use of those assets and create a commercially viable priority service.
+
+The model assumes 48,000 annual requests, an average standard price of €2,500 and €120 million in annual imagery revenue. Public optical imagery prices vary by resolution, area, licensing and tasking priority; radar products and value-added maps may have different economics.
+
+The latency scenario holds acquisition time constant. Reducing the 12 h 05 Attica reference by 30% would bring delivery to about 8 h 28. Because 9 h 56 of the reference elapsed after acquisition, that overall reduction requires cutting post-acquisition time by 36.5%, or about 3 h 37. The separate four-hour premium service target is measured after acquisition; a 30% average improvement does not establish that it is achievable.
+
+The illustrative tiers are a normal standard service at €2,500 with a 24-hour delivery target, a high-priority service at €5,000 with an eight-hour target, and a reserved critical service at €10,000 with a four-hour target. Critical delivery depends on feasibility, resource reservation, product type and contract terms. Public emergency mapping services such as Copernicus do not establish commercial willingness to pay.
+
+The capacity hypothesis is a relative 30% increase in effective capacity, conditional on downlink being the binding constraint. At an assumed 65% current downlink utilisation, that increase would reach 84.5%. If throughput improvement translates proportionally into useful, saleable capacity—with enough acquisition and processing capacity—14,400 additional requests at €2,500 could contribute €36 million. This scenario assumes all of that capacity is sold.
+
+A separate premium scenario assumes 3,200 existing standard requests are upgraded at an incremental €7,500 each, adding €24 million; only the premium increment is counted. Reserved capacity may displace other missions. The two scenarios total €60 million in annual revenue potential only under full adoption.
+
+Validation would compare median and P90 activation-to-delivery times on matched mission scenarios while recording product quality and SLA compliance. It would measure useful downlinked data and delivered products per available contact window, identify bottlenecks and displaced missions, validate eligible customer volumes and willingness to pay, and measure actual marginal processing, operations and platform costs, including agent oversight and implementation, to establish whether contribution remains positive. Faster delivery matters only if the resulting information remains reliable, secure and useful to the people making decisions on the ground.
+
 ## 11 — A Business Decision
 
 Having understood the constraints, Meridian can distinguish a shortage of physical capacity from time spent reconciling information. Three strategic options deserve comparison; they can complement one another, but address different causes.
@@ -207,6 +235,12 @@ Additional satellites may increase acquisition frequency, coverage or instrument
 An agentic layer could help qualify requests, retrieve and reconcile context, compare planning options and prepare controlled handoffs across the existing applications. This requires integration, evaluation, security controls and human supervision. It cannot change orbital geometry, remove cloud cover or create physical acquisition opportunities.
 
 The Doe Project explores this third option before substantial expansion of physical capacity. It is a strategic hypothesis, not a demonstrated financial return. Evaluation should measure qualification and coordination time, missed feasible opportunities, operator workload, request-to-product time, product acceptance, policy compliance and cost per completed request. The [business methodology annex](#methodology) retains the documented financial assumptions and KPI definitions without treating them as measured results.
+
+**What the historical evidence tells us**
+
+A [2021 study by the European Commission’s Joint Research Centre](https://publications.jrc.ec.europa.eu/repository/handle/JRC124623), covering 73 Copernicus flood mapping activations, found that anticipating satellite tasking reduced average product delivery times from 28 hours and 47 minutes to 16 hours and 5 minutes — a 44% reduction. The time between image acquisition and imagery delivery also fell from 6 hours and 29 minutes to 2 hours and 25 minutes.
+
+These findings suggest that improving Earth observation responsiveness does not necessarily require more satellites. Better coordination of observation requests, acquisition schedules and downstream operations can already make a significant difference. This raises the question at the heart of The Doe Project: how much further could AI agents improve the performance of existing Earth observation infrastructure?
 
 ---
 

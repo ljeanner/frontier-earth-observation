@@ -18,7 +18,8 @@ test('editorial presentation preserves every authored body and the original read
   }
   const sequences = editorial.sections.filter(section => section.sequenceNumber);
   assert.equal(editorial.sequenceCount, sequences.length);
-  assert.deepEqual(sequences.map(section => section.sequenceNumber), Array.from({ length: 16 }, (_, index) => index + 1));
+  assert.deepEqual(sequences.map(section => section.sequenceNumber), Array.from({ length: 18 }, (_, index) => index + 1));
+  assert.deepEqual(sequences.slice(0, 8).map(section => section.id), ['industry', 'meet-meridian', 'wildfire', 'operational-latency', 'existing-architecture', 'operational-constraints', 'business-impact', 'business-case']);
   assert.deepEqual(editorialParts.flatMap(part => part.chapters), source.chapters.map(chapter => chapter.number));
   assert.ok(new Set(sequences.map(section => section.template)).size >= 5);
   assert.equal(sequences.find(section => section.id === 'existing-architecture').template, 'operations-explorer');
@@ -43,7 +44,7 @@ test('all displayed artwork has an inspected selection brief and retained proven
 test('three reading parts preserve the opening and replace the ending including its annexes', () => {
   const editorial = createEditorialContent(data);
   assert.deepEqual(editorial.readingPages.map(page => [page.id, page.sectionIds.length]), [
-    ['part-1', 2], ['part-2', 4], ['part-3', 10],
+    ['part-1', 2], ['part-2', 6], ['part-3', 10],
   ]);
   const ids = editorial.readingPages.flatMap(page => page.sectionIds);
   assert.equal(new Set(ids).size, ids.length);

@@ -53,6 +53,24 @@ test('serves the replacement chapter and archived citation targets without expos
   }
 });
 
+test('serves the standalone interactive sections and keeps the combined preview private', async () => {
+  for (const [file, title] of [
+    ['doe-operational-latency.html', 'The Doe Project — Operational latency'],
+    ['doe-business-impact.html', 'The Doe Project — Business impact'],
+  ]) {
+    const response = await fetch(`${base}/${file}`);
+    assert.equal(response.status, 200, file);
+    assert.ok(response.headers.get('content-type').startsWith('text/html'));
+    const html = await response.text();
+    assert.ok(html.includes(`<title>${title}</title>`), file);
+    if (file === 'doe-business-impact.html') {
+      assert.doesNotMatch(html, /Test the business case|Interactive financial model|id="waterfall"|data-preset/);
+      assert.match(html, /What must be demonstrated/);
+    }
+  }
+  assert.equal((await fetch(`${base}/doe-whitepaper-sections.html`)).status, 404);
+});
+
 test('serves the illustrated process enhancement', async () => {
   const response = await fetch(`${base}/process-illustrations.js`);
   assert.equal(response.status, 200);

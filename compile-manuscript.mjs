@@ -22,7 +22,7 @@ export function parseManuscript(source) {
       current.blocks.push(block);
     }
   }
-  const expectedNumbers = [1, 2, 10, 8, 3, 11, 18, 12, 13, 14, 15, 19, 20, 21];
+  const expectedNumbers = [1, 2, 10, 22, 8, 3, 23, 11, 18, 12, 13, 14, 15, 19, 20, 21];
   const numbers = new Set(sections.map(section => section.number));
   if (sections.length !== expectedNumbers.length || numbers.size !== sections.length ||
       expectedNumbers.some(number => !numbers.has(number)) ||

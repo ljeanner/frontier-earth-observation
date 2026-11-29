@@ -16,7 +16,7 @@ const data = JSON.parse(await readFile(new URL('./data/meridian.json', import.me
 
 test('the replacement is reproducible, preserves every supplied paragraph and replaces the whole former ending', async () => {
   const source = await readFile(new URL('./content/meridian-doe-project-part3.html', import.meta.url), 'utf8');
-  assert.equal(doeSourceSha256, 'bc90d58759c816c3b8d348abc2bc4eb62216f9fb544d3c603c090d8289ca6bc5');
+  assert.equal(doeSourceSha256, '344e88a295e76faba1a2c0a479f3a55d1fd74300d6ab64a77d3afd0a0c2adb20');
   const compiled = compileDoeChapter(source);
   for (const [kind, file] of [['data', 'doe-chapter-data.js'], ['css', 'doe-chapter.css'], ['runtime', 'doe-chapter-runtime.js']])
     assert.equal(await readFile(new URL(file, import.meta.url), 'utf8'), compiled[kind], file);
@@ -41,7 +41,7 @@ test('the replacement is reproducible, preserves every supplied paragraph and re
   const book = createBook(data);
   const imported = book.pages.filter(page => page.doe);
   assert.deepEqual(imported.map(page => [page.id, page.title, page.left]), doeSections.map(section => [section.id, section.title, section.html]));
-  assert.equal(book.sequenceCount, 16);
+  assert.equal(book.sequenceCount, 18);
   for (const old of ['system-integration', 'building-with-foundry', 'security-governance', 'methodology', 'technical-notes', 'historical-evidence', 'glossary', 'image-credits'])
     assert.ok(!book.pages.some(page => page.id === old), old);
   const activeHtml = (doeSprites + book.pages.map(page => (page.left ?? '') + (page.right ?? '')).join(''))
@@ -287,7 +287,7 @@ test('portable publication has the retained opening, supplied ending and every d
   const markdown = await readFile(new URL('./content/agentic-earth-observation-manuscript-v3.md', import.meta.url), 'utf8');
   assert.equal(await readFile(new URL('./manuscript-data.js', import.meta.url), 'utf8'), compileManuscript(markdown));
   const editorial = createEditorialContent(data);
-  assert.deepEqual(editorial.readingPages.map(part => part.sectionIds.length), [2, 4, 10]);
+  assert.deepEqual(editorial.readingPages.map(part => part.sectionIds.length), [2, 6, 10]);
   const html = createBook(data).pages.map(page => page.left + page.right).join('');
   assert.equal((html.match(/data-mission-widget="operations"/g) ?? []).length, 1);
   assert.equal((html.match(/data-mission-widget="agents"/g) ?? []).length, 0);

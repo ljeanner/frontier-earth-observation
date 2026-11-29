@@ -69,14 +69,19 @@ explicitly.
 | Part | Canonical sections |
 | --- | --- |
 | I — Observing Earth from Space | Observing Earth from Space; Meet Meridian |
-| II — Understanding Meridian's Operations | Wildfire and Explorer; Inside Meridian's Operations; Operational Constraints; A Business Decision |
+| II — Understanding Meridian's Operations | Wildfire and Explorer; Operational Latency; Inside Meridian's Operations; Operational Constraints; Evaluation & Business Impact; A Business Decision |
 | III — The Doe Project | Introducing Doe; What is an AI agent?; Meridian's agent team; Design principles; Target architecture; Full picture; Deep dive; Wildfire revisit; Rollout; Build it yourself |
 
 The supplied technology references replace the former annexes in the reading
 journey. Earlier methodology, regulatory notes, hosting, technical research,
 orbital concepts, historical evidence, glossary and image credits remain in
 `supporting-research.html` only to support citations in the unchanged opening.
-There are sixteen main sections across three parts. The second wildfire section
+There are eighteen main sections across three parts. The operational-latency
+and business-impact sections now incorporate the text from their standalone
+HTML sources directly into the article; they are not embedded as separate
+interactive pages. The combined `doe-whitepaper-sections.html` remains a
+preview and is not part of the reading journey.
+The second wildfire section
 uses `#agentic-wildfire`, distinct from the retained historical `#wildfire`.
 The business decision uses three aligned option buttons with the selected
 description below. Both editions support keyboard selection; print retains all

@@ -1,1 +1,2 @@
-:root{font-family:"Segoe UI",Arial,sans-serif;color:#252c27;background:#e6e5dc;font-synthesis:none;--paper:#efeee5;--ink:#252c27;--green:#345b4c;--muted:#62695f;--line:#c9cbbf;--serif:Georgia,"Times New Roman",serif}
+:root{font-family:Georgia,"Times New Roman",serif;color:#252c27;background:#e6e5dc;font-synthesis:none;--paper:#efeee5;--ink:#252c27;--green:#345b4c;--muted:#62695f;--line:#c9cbbf;--serif:Georgia,"Times New Roman",serif}
+body,body *,body *::before,body *::after{font-family:inherit!important}

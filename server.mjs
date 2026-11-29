@@ -25,7 +25,7 @@ export function createNotebookServer() {
     }
     const file = resolve(root, `.${pathname === '/' ? '/index.html' : pathname === '/operator-explorer/' ? '/operator-explorer/index.html' : pathname}`);
     const relativePath = relative(root, file);
-    const allowed = ['index.html', 'book.html', 'styles.css', 'tokens.css', 'editorial.css', 'mission-widgets.css', 'doe-chapter.css', 'doe-chapter-data.js', 'doe-chapter-runtime.js', 'supporting-research.html', 'attica-timeline.css', 'reader.js', 'editorial-reader.js', 'editorial-content.js', 'editorial-assets.js', 'book-content.js', 'explorer-preview.js', 'manuscript-content.js', 'manuscript-data.js', 'attica-timeline.js', 'attica-timeline-data.js', 'mission-data.js', 'mission-workflow.js', 'mission-interactions.js', 'process-illustrations.js'].includes(relativePath) ||
+    const allowed = ['index.html', 'book.html', 'styles.css', 'tokens.css', 'editorial.css', 'mission-widgets.css', 'doe-chapter.css', 'doe-chapter-data.js', 'doe-chapter-runtime.js', 'supporting-research.html', 'doe-operational-latency.html', 'doe-business-impact.html', 'attica-timeline.css', 'reader.js', 'editorial-reader.js', 'editorial-content.js', 'editorial-assets.js', 'book-content.js', 'explorer-preview.js', 'manuscript-content.js', 'manuscript-data.js', 'attica-timeline.js', 'attica-timeline-data.js', 'mission-data.js', 'mission-workflow.js', 'mission-interactions.js', 'process-illustrations.js'].includes(relativePath) ||
       relativePath === 'data\\meridian.json' || relativePath === 'data/meridian.json' ||
       (relativePath.startsWith('art\\') || relativePath.startsWith('art/') ||
        relativePath.startsWith('operator-explorer\\') || relativePath.startsWith('operator-explorer/')) && Boolean(types[extname(file)]);

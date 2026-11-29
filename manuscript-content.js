@@ -6,8 +6,8 @@ import { explorerEntries } from './explorer-preview.js';
 import { doeSections } from './doe-chapter-data.js';
 
 const ids = {
-  1: 'industry', 2: 'meet-meridian', 10: 'wildfire', 8: 'existing-architecture',
-  3: 'operational-constraints', 11: 'business-case', 18: 'introducing-doe',
+  1: 'industry', 2: 'meet-meridian', 10: 'wildfire', 22: 'operational-latency', 8: 'existing-architecture',
+  3: 'operational-constraints', 23: 'business-impact', 11: 'business-case', 18: 'introducing-doe',
   12: 'agents-and-workflows', 13: 'agent-responsibilities', 14: 'system-integration',
   15: 'building-with-foundry', 19: 'security-governance', 20: 'target-architecture',
   21: 'accelerator',
@@ -63,14 +63,16 @@ const prose = (section, blocks = section.blocks) => `<div class="manuscript-pros
 function businessChoices(section) {
   const starts = section.blocks.flatMap((block, index) => block.startsWith('### ') ? [index] : []);
   if (starts.length !== 3) throw new Error('The business decision requires three canonical options.');
+  const evidenceSectionStart = section.blocks.indexOf('**What the historical evidence tells us**');
+  const postOptionsStart = evidenceSectionStart > 0 ? evidenceSectionStart - 1 : section.blocks.length - 1;
   return prose(section, section.blocks.slice(0, starts[0])) +
     `<section class="business-choice-switcher" data-business-choices aria-label="Compare strategic options">
       <nav class="business-choice-selector" aria-label="Strategic options">${starts.map((start, index) =>
         `<button type="button" id="business-choice-${index}" data-business-option="${index}" aria-pressed="${index === 0}" aria-controls="business-option-${index}" aria-label="Option ${index + 1}: ${escape(section.blocks[start].slice(4))}">Option ${index + 1}</button>`).join('')}</nav>
       ${starts.map((start, index) => `<section class="business-option" id="business-option-${index}" data-business-panel="${index}" aria-labelledby="business-choice-${index}" ${index === 0 ? '' : 'hidden'}>
-        ${prose(section, section.blocks.slice(start, starts[index + 1] ?? section.blocks.length - 1))}
+        ${prose(section, section.blocks.slice(start, starts[index + 1] ?? postOptionsStart))}
       </section>`).join('')}
-    </section>` + prose(section, section.blocks.slice(-1));
+    </section>` + prose(section, section.blocks.slice(postOptionsStart));
 }
 const plate = html => html.replace(/<span class="section-label">[\s\S]*?<\/span>/, '').replace(/<h2>[\s\S]*?<\/h2>/, '');
 const widget = (name, variant = '') => `<section class="mission-widget" data-mission-widget="${name}"${variant ? ` data-variant="${variant}"` : ''} aria-label="${escape(name.replace(/-/g, ' '))}"><p>Preparing the shared teaching scenario…</p></section>`;
@@ -261,13 +263,15 @@ export function createManuscriptBook(data, supporting, helpers) {
   const trailer = { id: 'trailer', title: 'The opening story', type: 'front', label: '—', left: '', right: `<section class="mission-intro" aria-label="The illustrated opening story">
     <div class="mission-intro-copy">
       <p>Through the example of a wildfire response, this white paper examines the operational challenges faced by satellite operators, from coordinating competing observation requests to managing acquisitions, downlinks and image processing. It explores how AI agents can support decision-making, improve coordination and reduce the time it takes to deliver critical information to those working to protect our planet.</p>
-      <p>A forest can take decades to grow and only a few hours to burn. For the wildlife that lives there, a fire can mean losing an entire habitat.</p>
-      <p>Satellite imagery can help emergency services understand how a fire is spreading and decide where to intervene. But obtaining that information takes time. And while teams are working to deliver it, hectares of forest are disappearing.</p>
-      <p>When it comes to protecting our forests and their biodiversity, 24 hours can change everything.</p>
     </div>
     <div class="mission-intro-slot" data-mission-intro-featured data-state="idle">
       <button type="button" data-mission-intro-start hidden>Reload the film</button>
       <p class="sr-only" data-mission-intro-status role="status">Loading the original animated GIF. No audio.</p>
+    </div>
+    <div class="mission-intro-copy">
+      <p>A forest can take decades to grow and only a few hours to burn. For the wildlife that lives there, a fire can mean losing an entire habitat.</p>
+      <p>Satellite imagery can help emergency services understand how a fire is spreading and decide where to intervene. But obtaining that information takes time. And while teams are working to deliver it, hectares of forest are disappearing.</p>
+      <p>When it comes to protecting our forests and their biodiversity, 24 hours can change everything.</p>
     </div>
     </section>` };
   art[11] = noteLink('methodology', 'Financial assumptions and KPI methodology') +
@@ -304,7 +308,6 @@ export function createManuscriptBook(data, supporting, helpers) {
       ['glossary', 'Glossary'], ['methodology', 'Methodology'], ['regulatory-notes', 'Regulatory notes'],
       ['technical-notes', 'Technical notes'],
     ].map(([id, title]) => `<a href="#${id}">${title}</a>`).join('')}</nav>`;
-
   const cover = { ...old('cover') };
   cover.left = cover.left.replace(/<p>When a wildfire[\s\S]*?<\/p>/, '<p>Exploring the potential of AI agents to transform Earth observation operations, from mission planning to image delivery.</p>');
   cover.left = cover.left.replace('<a class="ink-button" href="#title-page">Begin reading <span aria-hidden="true">→</span></a>', '<a class="ink-button" href="#trailer">Enter the story →</a>');

@@ -43,9 +43,9 @@ test('preserves archived sources and the complete first-two-part canonical prose
 
 test('introduces Earth observation and Meridian before the historical mission and consolidated operations', () => {
   assert.equal(chapters.length, 3);
-  assert.equal(narrative.length, 16);
-  assert.deepEqual(narrative.slice(0, 6).map(page => page.sequenceNumber), [1, 2, 10, 8, 3, 11]);
-  assert.deepEqual(narrative.slice(0, 4).map(page => page.id), ['industry', 'meet-meridian', 'wildfire', 'existing-architecture']);
+  assert.equal(narrative.length, 18);
+  assert.deepEqual(narrative.slice(0, 8).map(page => page.sequenceNumber), [1, 2, 10, 22, 8, 3, 23, 11]);
+  assert.deepEqual(narrative.slice(0, 7).map(page => page.id), ['industry', 'meet-meridian', 'wildfire', 'operational-latency', 'existing-architecture', 'operational-constraints', 'business-impact']);
   assert.match(page('industry').left, /While space exploration is often associated with the discovery of distant planets/);
   assert.equal((page('industry').left.match(/<p>/g) ?? []).length, 5);
   assert.match(text('meet-meridian'), /Based in Rome, Meridian/);
@@ -64,6 +64,26 @@ test('introduces Earth observation and Meridian before the historical mission an
   assert.match(page('wildfire').right, /\?demo=1/);
   assert.doesNotMatch(page('wildfire').right, /explorer-poster|attica-chart|attica-map-grid/);
   assert.match(page('wildfire').right, /validated direct guided-mission route.*pending/);
+  assert.doesNotMatch(text('operational-latency'), /<iframe|doe-operational-latency\.html/);
+  assert.match(text('operational-latency'), /8,594\.2 hectares/);
+  assert.match(text('operational-latency'), /not a reconstruction of Copernicus activities/);
+  assert.doesNotMatch(text('operational-latency'), /<h[3-6]\b/);
+  assert.doesNotMatch(text('business-impact'), /<iframe|doe-business-impact\.html/);
+  assert.match(text('business-impact'), /48,000 annual requests/);
+  assert.match(text('business-impact'), /36\.5%/);
+  assert.match(text('business-impact'), /€36 million/);
+  assert.match(text('business-impact'), /€24 million/);
+  assert.match(text('business-impact'), /€60 million/);
+  assert.doesNotMatch(text('business-impact'), /<h[3-6]\b/);
+  assert.equal(narrative.findIndex(entry => entry.id === 'business-impact') + 1, narrative.findIndex(entry => entry.id === 'business-case'));
+  const businessDecision = text('business-case');
+  const postOptions = businessDecision.slice(businessDecision.indexOf('</section><div class="manuscript-prose" data-manuscript="11">'));
+  assert.match(postOptions, /The Doe Project explores this third option[\s\S]*?<p><strong>What the historical evidence tells us<\/strong><\/p>/);
+  assert.match(postOptions, /28 hours and 47 minutes to 16 hours and 5 minutes — a 44% reduction/);
+  assert.match(postOptions, /6 hours and 29 minutes to 2 hours and 25 minutes/);
+  assert.match(postOptions, /This raises the question at the heart of The Doe Project/);
+  assert.doesNotMatch(text('business-case'), /doe-business-impact\.html/);
+  assert.doesNotMatch(text('architecture-deep-dive'), /doe-business-impact\.html/);
   assert.equal((all.match(/data-mission-widget="operations"/g) ?? []).length, 1);
   assert.doesNotMatch(all, /data-mission-widget="(?:intake|applications|timeline|wildfire|decisions|revisit)"|mission-journey|process-map/);
   for (const id of ['customer-request', 'observation-lifecycle', 'mission-debrief']) {
@@ -94,7 +114,7 @@ test('both editions preserve the author identity, original opening GIF and ficti
   assert.doesNotMatch(text('cover'), /Through the example of a wildfire response/);
   assert.doesNotMatch(text('cover'), /Follow an urgent Earth observation mission/);
   for (const id of ['cover', 'back-cover']) assert.match(text(id), /Lucile Jeanneret/);
-  assert.doesNotMatch(all, /\bFrontier\b|MISSION ARCHITECTURE|\bAMA\b/i);
+  assert.doesNotMatch(all.replace(/href="[^"]*"/g, ''), /\bFrontier\b|MISSION ARCHITECTURE|\bAMA\b/i);
   for (const file of ['index.html', 'book.html']) {
     const shell = await readFile(new URL(file, import.meta.url), 'utf8');
     assert.match(shell, /name="author" content="Lucile Jeanneret"/);
@@ -102,8 +122,8 @@ test('both editions preserve the author identity, original opening GIF and ficti
   }
   const trailerText = text('trailer');
   const context = 'Through the example of a wildfire response, this white paper examines the operational challenges faced by satellite operators, from coordinating competing observation requests to managing acquisitions, downlinks and image processing. It explores how AI agents can support decision-making, improve coordination and reduce the time it takes to deliver critical information to those working to protect our planet.';
-  assert.ok(trailerText.indexOf(context) >= 0 && trailerText.indexOf(context) < trailerText.indexOf('A forest can take decades to grow'));
-  assert.ok(trailerText.indexOf('A forest can take decades to grow') < trailerText.indexOf('data-mission-intro-featured'));
+  assert.ok(trailerText.indexOf(context) >= 0 && trailerText.indexOf(context) < trailerText.indexOf('data-mission-intro-featured'));
+  assert.ok(trailerText.indexOf('data-mission-intro-featured') < trailerText.indexOf('A forest can take decades to grow'));
   assert.match(trailerText, /For the wildlife that lives there, a fire can mean losing an entire habitat/);
   assert.match(trailerText, /hectares of forest are disappearing/);
   assert.match(trailerText, /24 hours can change everything/);
@@ -150,6 +170,8 @@ test('business options and accelerator status do not turn hypotheses or unavaila
   assert.match(archived('methodology'), /not measured results/);
   assert.equal(page('accelerator').title, 'Build it yourself');
   assert.ok(page('accelerator').doe);
+  assert.match(page('accelerator').left, /<a class="btn big" href="https:\/\/github\.com\/ljeanner\/ama-the-doe-project"/);
+  assert.doesNotMatch(page('accelerator').left, /Add the GitHub repository link/);
 });
 
 test('retains earlier research and artwork outside the replacement architecture', async () => {
