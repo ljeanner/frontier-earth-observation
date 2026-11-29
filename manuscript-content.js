@@ -13,9 +13,10 @@ const ids = [
 const partTitles = [
   'Understanding Earth Observation', "Meridian's Operational Challenge", 'Engineering Agentic Operations',
 ];
-const conciseReadingCopy = {"1":["Thousands of satellites orbit Earth. Some connect people, others help us navigate. Earth-observation satellites measure our planet.","Governments and businesses use these observations to monitor crops, protect infrastructure and respond to disasters. Some commission new observations from commercial operators."],"2":["Meridian is a fictional Earth-observation operator based in Rome, with 30 satellites (15 optical and 15 radar) and three ground stations in Norway, Spain and Kenya."],"6":["Farmers need comparable observations over time. Emergency services need recent maps within hours. Defence customers need controlled access and delivery."],"7":["A fictional mission inspired by the Varnavas fire: Greek Civil Protection requests an optical fire-impact map of Attica within four hours."],"8":["Four existing applications support the mission. Explore what each team knows and how the request moves between them."],"11":["The simulated mission took 24 hours against a four-hour target. More people, satellites or antennas could help. This project tests another option: better coordination of the resources Meridian already has."],"12":["An AI agent uses a model to interpret context and call approved tools. It can gather information, prepare a plan or recommend a change. Solvers still calculate feasible windows, and mission systems enforce safety rules."],"13":["Five agents support the five operational responsibilities. A durable workflow records handoffs and waits for human approval when required."],"14":["Agents connect to existing systems through narrow authenticated tools. Reading, proposing, reserving and authorising are separate permissions. MissionControl retains command authority."],"15":["Foundry provides a platform to build, test, run and monitor the agents. Meridian selects models and tools per responsibility, evaluates realistic failures and enforces data boundaries."],"16":["Revisit the same mission with coordinated planning. Agents can assemble alternatives faster, but cannot change an orbit, remove clouds or approve spacecraft commands."],"17":["Start with read-only recommendations, then introduce bounded actions after validation. Measure request-to-product time, missed opportunities, product acceptance and policy compliance."]};
-const readingOrder = [1,3,4,5,2,6,10,7,8,11,12,13,14,15,16,17];
-const publishedSections = readingOrder.map(number => manuscriptSections.find(section => section.number === number)).filter(Boolean).map(section => ({...section, blocks: conciseReadingCopy[section.number] ?? section.blocks}));
+const conciseReadingCopy = {"1":["Thousands of satellites orbit our planet. Some connect us. Others guide us. And some observe the world we live in.","Governments, farmers and emergency teams commission observations to understand what is happening on Earth.","In this experience, you will step inside Meridian, a fictional Italian Earth observation operator, and follow an urgent mission inspired by a real wildfire — from the first alert to the final satellite image."],"2":["Meridian is a fictional Earth-observation operator based in Rome, with 30 satellites (15 optical and 15 radar) and three ground stations in Norway, Spain and Kenya.","Meridian serves agricultural businesses, government agencies and defence organisations. Among its customers, emergency services face a particular challenge: they need imagery while events are still unfolding."],"7":["A fictional mission inspired by the Varnavas fire: Greek Civil Protection requests an optical fire-impact map of Attica within four hours."],"8":["Four existing applications support the mission. Explore what each team knows and how the request moves between them."],"11":["The simulated mission took 24 hours against a four-hour target. More people, satellites or antennas could help. This project tests another option: better coordination of the resources Meridian already has."],"12":["An AI agent uses a model to interpret context and call approved tools. It can gather information, prepare a plan or recommend a change. Solvers still calculate feasible windows, and mission systems enforce safety rules."],"13":["Five agents support the five operational responsibilities. A durable workflow records handoffs and waits for human approval when required."],"14":["Agents connect to existing systems through narrow authenticated tools. Reading, proposing, reserving and authorising are separate permissions. MissionControl retains command authority."],"15":["Foundry provides a platform to build, test, run and monitor the agents. Meridian selects models and tools per responsibility, evaluates realistic failures and enforces data boundaries."],"16":["Revisit the same mission with coordinated planning. Agents can assemble alternatives faster, but cannot change an orbit, remove clouds or approve spacecraft commands."],"17":["Start with read-only recommendations, then introduce bounded actions after validation. Measure request-to-product time, missed opportunities, product acceptance and policy compliance."]};
+const readingOrder = [1,2,10,7,3,4,5,8,11,12,13,14,15,16,17];
+const openingTitles = {1:'What happens when Earth needs to be seen?', 3:'Follow a satellite', 4:'What can the satellite see?', 5:'How does an image reach the ground?'};
+const publishedSections = readingOrder.map(number => manuscriptSections.find(section => section.number === number)).filter(Boolean).map(section => ({...section, part: [1,2].includes(section.number) ? 0 : section.number < 12 ? 1 : 2, title: openingTitles[section.number] ?? section.title, blocks: conciseReadingCopy[section.number] ?? section.blocks}));
 export const manuscriptChapters = partTitles.map((title, part) => {
   const sections = publishedSections.filter(section => section.part === part);
   return {
@@ -25,6 +26,7 @@ export const manuscriptChapters = partTitles.map((title, part) => {
 });
 
 export const legacyAnchors = Object.freeze({
+  customers: 'meet-meridian',
   couverture: 'cover', 'page-de-garde': 'cover', 'title-page': 'cover',
   resume: 'methodology', abstract: 'methodology', sommaire: 'contents',
   industrie: 'industry', contraintes: 'regulatory-notes', regulation: 'regulatory-notes',
@@ -177,13 +179,6 @@ function missionJourney() {
   return `<section class="mission-journey wide-block" aria-label="Follow the simulated mission" style="margin:2rem 0"><h3>Follow mission AR-1842</h3><p class="plate-note">Fictional mission · UTC · select a stage to inspect it.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.6rem">${stages.map(([title,time,description,file],i)=>`<details style="border:1px solid #a5ada3;padding:.75rem;border-radius:4px" ${i===0?'open':''}><summary style="cursor:pointer"><strong>${title}</strong><br><small>${time}</small></summary><p>${description}</p><figure><img loading="lazy" src="./art/${file}" alt="${i===4?'Historical Copernicus map, not a Meridian acquisition':'Illustration of the simulated mission stage'}" style="width:100%;height:auto"><figcaption>${i===4?'Historical example: © 2024 European Union, Copernicus EMS, EMSR746. Not a Meridian product.':'Conceptual illustration, not mission evidence.'}</figcaption></figure></details>`).join('')}</div><p><a href="./operator-explorer/index.html" target="_blank" rel="noopener noreferrer">Explore the simulated constellation ↗</a></p><p class="plate-note">The globe and mission timeline are separate simulations; the globe does not reproduce these acquisition or contact times.</p></section>`;
 }
 
-function customers() {
-  return `<div class="customer-uses" aria-label="Three customer needs">${[
-    ['Agriculture', 'Comparable observations across a growing season', 'Seasonal consistency'],
-    ['Emergency response', 'Recent information before a response decision', 'Product and deadline'],
-    ['Defence', 'Controlled access, handling and delivery', 'Authorized recipients'],
-  ].map(([title]) => `<section><h3>${title}</h3></section>`).join('')}</div>`;
-}
 function agentConcept() {
   return `<figure class="si-diagram" aria-label="Agent components and mechanism boundaries"><div class="agent-ingredients">${[
     'Model', 'Context', 'Tools', 'State', 'Policies', 'Human approval',
@@ -288,7 +283,6 @@ export function createManuscriptBook(data, supporting, helpers) {
   art[2] = '<p class="plate-note">Meridian is a fictional Italian company used throughout this article.</p>';
   art[3] = plate(helpers.explorerPlate()) + `<div class="explorer-information"><details class="explorer-limitations"><summary>About this simulation</summary><p>The teaching constellation has 30 satellites in five orbital planes (15 optical, 15 radar) and three ground stations with four antennas in Norway, Spain and Kenya. Spacecraft sizes are exaggerated. An observation opportunity and a station contact are two separate constraints.</p></details></div>`;
   art[5] = fresco() + doeVignette('clearing', 'Graphite doe standing in a pine clearing, with upright ears, a pale rump patch and all four hooves on the ground.', 'A life beneath the orbit. Fictional graphite study.');
-  art[6] = customers();
   art[7] = missionJourney() + noteLink('existing-architecture', 'Explore the applications behind this mission');
   art[8] = widget('applications') + noteLink('architecture-notes', 'Current hosting, operator responsibilities and manual handoffs');
   const trailer = { id: 'trailer', title: 'The opening story', type: 'front', label: '—', left: '', right: `<section class="mission-intro" aria-label="The illustrated opening story">
@@ -296,8 +290,8 @@ export function createManuscriptBook(data, supporting, helpers) {
       <button type="button" data-mission-intro-start hidden>Reload the film</button>
       <p class="sr-only" data-mission-intro-status role="status">Loading the opening film. Use its play, pause and timeline controls; sound is off unless you enable it.</p>
     </div>
-    <p>A fictional story: a doe, a forest threatened by fire, and the operators asked to observe it. Not a reconstruction of the 2024 Varnavas fire.</p>
-    <p><a href="https://polite-tree-06ae32c10.3.azurestaticapps.net/intro/" target="_blank" rel="noopener noreferrer">Open the film in a separate tab</a> · <a class="start-reading" href="#industry">Continue the article →</a></p>
+    <p>A forest is burning. From space, a satellite may help emergency teams understand the extent of the damage. Follow the people and systems that turn an urgent request into a usable map. This fictional film is not a reconstruction of the 2024 Varnavas fire.</p>
+    <p><a href="https://polite-tree-06ae32c10.3.azurestaticapps.net/intro/" target="_blank" rel="noopener noreferrer">Open the film in a separate tab</a> · <a class="start-reading" href="#industry">Discover Meridian’s world →</a></p>
     </section>` };
   art[11] = `<h3>The Doe Project</h3><p>Coordinate the mission without replacing Meridian’s existing systems.</p><div class="business-choices"><section><h3>Hire more operators</h3><p>Increase manual processing capacity.</p></section><section><h3>Launch more satellites</h3><p>Increase acquisition opportunities.</p></section><section><h3>Add ground stations</h3><p>Increase contact opportunities.</p></section><section><h3>Improve coordination</h3><p>Make better use of existing systems and assets.</p></section></div>` +
     noteLink('methodology', 'Financial assumptions, latency definitions and KPI methodology') +
@@ -329,6 +323,7 @@ export function createManuscriptBook(data, supporting, helpers) {
     ].map(([id, title]) => `<a href="#${id}">${title}</a>`).join('')}</nav>`;
 
   const cover = { ...old('cover') };
+  cover.left = cover.left.replace(/<p>When a wildfire[\s\S]*?<\/p>/, '<p>Follow an urgent Earth observation mission: from a wildfire alert to a usable satellite image. Discover the decisions, delays and technology behind it.</p>');
   cover.left = cover.left.replace('<a class="ink-button" href="#title-page">Begin reading <span aria-hidden="true">→</span></a>', '<a class="ink-button" href="#trailer">Enter the story →</a>');
   const pages = [cover, trailer,
     { id: 'contents', title: 'Contents · I', type: 'front', label: 'i', contents: [0, 1] },
@@ -342,7 +337,7 @@ export function createManuscriptBook(data, supporting, helpers) {
     if (section.number === 7) left = '<span class="evidence-badge evidence-fictional">Fictional scenario</span>' + left;
     if (section.number === 3) {
       right = right.replace('<div class="explorer-information">', `${prose(section, section.blocks.slice(0, 1))}<div class="explorer-information">`) +
-        `<div class="explorer-explanation">${explorerExplanation(section)}</div>`;
+        `<details class="supporting-note"><summary>How orbits, instruments and ground contacts work</summary><div class="explorer-explanation">${explorerExplanation(section)}</div></details>`;
     }
     if (section.number === 4) {
       const split = section.blocks.findIndex(block => block.startsWith('### '));
