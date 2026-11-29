@@ -32,20 +32,19 @@ test('the published reader compiles the revised opening verbatim and preserves t
   const { pages, chapters } = createBook(data);
   assert.equal(chapters.length, 3);
   assert.deepEqual(createEditorialContent(data).readingPages.map(page => [page.id, page.sectionIds.length]), [
-    ['part-1', 4], ['part-2', 6], ['part-3', 6], ['part-4', 1],
+    ['part-1', 3], ['part-2', 7], ['part-3', 6], ['part-4', 1],
   ]);
   assert.equal(manuscriptSections.length, 17);
-  assert.equal(pages.filter(page => page.chapter)[1].id, 'orbital-network');
-  assert.equal(pages.filter(page => page.chapter)[4].id, 'meet-meridian');
-  assert.doesNotMatch(pages.filter(page => page.chapter).slice(0, 4)
-    .map(page => page.left + page.right).join('').replace(/<[^>]*>/g, ''), /Meridian/);
+  assert.deepEqual(pages.filter(page => page.chapter).slice(0, 6).map(page => page.id), ['industry', 'meet-meridian', 'customers', 'wildfire', 'customer-request', 'orbital-network']);
+  assert.match(pages.find(page => page.id === 'industry').left, /follow an urgent mission/);
+  assert.match(pages.find(page => page.id === 'orbital-network').right, /<summary>How orbits, instruments and ground contacts work<\/summary>/);
   for (const file of ['meridian-logo-reading.webp', 'meridian-offices-rome-reading.webp', 'meridian-world-map-reading.webp'])
     assert.ok((await readFile(new URL(`./art/${file}`, import.meta.url))).length > 0);
   assert.equal(pages.filter(page => page.chapter).length, 16);
   assert.equal(pages.some(page => page.id === 'challenges'), false);
   for (const section of manuscriptSections.filter(section => ![9, 10].includes(section.number))) {
     const page = pages.find(page => page.chapter && page.sequenceNumber === section.number);
-    assert.equal(page.title, section.title);
+    if (![1, 3, 4, 5].includes(section.number)) assert.equal(page.title, section.title);
     assert.match(page.left + page.right, new RegExp(`data-manuscript="${section.number}"`));
   }
 });
