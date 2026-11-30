@@ -12,7 +12,7 @@ const ids = {
   15: 'building-with-foundry', 19: 'security-governance', 20: 'target-architecture',
   21: 'accelerator',
 };
-const readingOrder = [1, 2, 10, 8, 3, 22, 23, 11];
+const readingOrder = [1, 3, 2, 10, 8, 22, 23, 11];
 const publishedSections = readingOrder.map(number => manuscriptSections.find(section => section.number === number));
 const platformSections = [
   { id: 'building-with-foundry', title: 'Building agents with Microsoft Foundry' },
@@ -365,8 +365,7 @@ export function createManuscriptBook(data, supporting, helpers) {
       const additions = {
         '### Instruments and the information they produce': plate(helpers.sensorExamples()),
         '### Weather, quality and competing work': plate(helpers.comparisonPlate()),
-        '### Explore the constellation independently': `<p><a class="explorer-open" href="${explorerEntries.free}" target="_blank" rel="noopener noreferrer">Open the full Explorer ↗</a></p>`,
-        '### What the historical products show': `<details class="supporting-note"><summary>Inspect the historical observation products and credits</summary>${atticaProductGallery()}</details>`,
+        '### Explore the constellation independently': `<section class="illustration-plate explorer-plate constellation-explorer wide-block" aria-label="Explore the constellation independently"><div class="explorer-slot" data-embedded-explorer><iframe src="${explorerEntries.free}" title="Earth Observation Explorer — explore the constellation independently" loading="eager" referrerpolicy="no-referrer" allow="fullscreen"></iframe></div><a class="explorer-open" href="${explorerEntries.free}" target="_blank" rel="noopener noreferrer">Open the full Explorer ↗</a></section>`,
       };
       left = '';
       let group = [];
@@ -380,7 +379,9 @@ export function createManuscriptBook(data, supporting, helpers) {
       right = '';
     }
     if (section.number === 10) {
-      left = `<div class="wildfire-introduction"><div class="wildfire-copy">${prose(section)}</div>
+      const historicalStart = section.blocks.indexOf('### What the historical products show');
+      if (historicalStart < 0) throw new Error('The wildfire mission requires its historical product explanation.');
+      left = `<div class="wildfire-introduction"><div class="wildfire-copy">${prose(section, section.blocks.slice(0, historicalStart))}</div>
         <aside class="wildfire-photographs" aria-label="Historical satellite images of the Attica wildfire">
           <figure class="manuscript-illustration wildfire-evidence-photo">
             <a href="./art/attica-sentinel-2-2024-original.webp" target="_blank" rel="noopener noreferrer"><img src="./art/attica-sentinel-2-2024-reading.webp" alt="Sentinel-2 view of the Attica wildfire, with smoke over Athens and red fire fronts north-east of the city." width="1400" height="760"></a>
@@ -393,12 +394,11 @@ export function createManuscriptBook(data, supporting, helpers) {
         </aside></div>`;
       right = `<section class="illustration-plate explorer-plate wildfire-explorer wide-block" aria-label="Explore the wildfire mission">
         <h3>Explore the wildfire mission</h3>
-        <div class="explorer-slot" data-wildfire-explorer>
+        <div class="explorer-slot" data-wildfire-explorer data-embedded-explorer>
           <iframe src="${explorerEntries.guided}" title="Earth Observation Explorer — wildfire mission" loading="eager" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
         </div>
-        <a class="explorer-open ink-button" href="${explorerEntries.guided}" target="_blank" rel="noopener noreferrer">Open the wildfire mission in the Explorer ↗</a> <a class="explorer-open" href="${explorerEntries.free}" target="_blank" rel="noopener noreferrer">Open the full Explorer ↗</a>
-        <p class="plate-note">Use the Explorer's controls to start the wildfire simulation when you are ready. The application exercise below is a separate, explicitly synthetic fixture.</p>
-        </section>`;
+        <a class="explorer-open ink-button" href="${explorerEntries.guided}" target="_blank" rel="noopener noreferrer">Open the wildfire mission in the Explorer ↗</a>
+        </section>${prose(section, section.blocks.slice(historicalStart))}<details class="supporting-note"><summary>Inspect the historical observation products and credits</summary>${atticaProductGallery()}</details>`;
     }
     pages.push({
       id: ids[section.number], title: section.title, type: 'chapter', chapter: chapter.number,

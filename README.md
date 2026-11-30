@@ -68,8 +68,8 @@ explicitly.
 
 | Part | Canonical sections |
 | --- | --- |
-| I — Observing Earth from Space | Observing Earth from Space; Meet Meridian |
-| II — Understanding Meridian's Operations | Wildfire and Explorer; Operational Latency; Inside Meridian's Operations; Operational Constraints; Evaluation & Business Impact; A Business Decision |
+| I — Observing Earth from Space | Observing Earth from Space; Operational Constraints; Meet Meridian |
+| II — Understanding Meridian's Operations | Wildfire and Explorer; Operational Latency; Inside Meridian's Operations; Evaluation & Business Impact; A Business Decision |
 | III — The Doe Project | Introducing Doe; What is an AI agent?; Meridian's agent team; Design principles; Target architecture; Full picture; Deep dive; Wildfire revisit; Rollout; Build it yourself |
 
 The supplied technology references replace the former annexes in the reading

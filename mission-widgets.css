@@ -78,7 +78,7 @@ body:not(.web-reader) .mechanism-comparison dd{font-size:12px}
 .supporting-landscape{max-width:560px;margin:32px auto!important}
 .support-link{margin-block:24px!important;font:15px/1.7 "Segoe UI",sans-serif!important}
 .mission-widget{margin:36px 0;min-width:0;border-block:1px solid var(--line);padding:24px 0}
-.web-reader .wildfire-explorer .explorer-slot{aspect-ratio:auto;height:clamp(600px,80svh,900px)}
+.web-reader :is(.wildfire-explorer,.constellation-explorer) .explorer-slot{aspect-ratio:auto;height:clamp(600px,80svh,900px)}
 .operation-selector{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 16px;margin-block:16px;scroll-snap-type:x proximity}
 .operation-selector>button{flex:1 0 110px;scroll-snap-align:start;text-align:left}
 .operation-selector>button>span{display:block;font:12px/1.5 Consolas,monospace;margin-bottom:6px}

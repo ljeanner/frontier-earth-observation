@@ -107,7 +107,7 @@ export function createExplorerPreview(book, { editorial = false } = {}) {
     if (active && !isVisible(active.slot)) stop();
     const film = book.querySelector('[data-mission-intro-featured]');
     if (film && film.dataset.state !== 'error') startIntro(film);
-    const slot = [...book.querySelectorAll('.explorer-slot:not([data-wildfire-explorer])')].find(slot => isVisible(slot));
+    const slot = [...book.querySelectorAll('.explorer-slot:not([data-embedded-explorer])')].find(slot => isVisible(slot));
     if (slot && slot.dataset.state !== 'error' && desktop.matches && !reducedMotion.matches)
       start(slot);
   }
@@ -140,6 +140,6 @@ export function createExplorerPreview(book, { editorial = false } = {}) {
   return { sync, stop };
 }
 export const explorerEntries = Object.freeze({
-  guided: 'https://polite-tree-06ae32c10.3.azurestaticapps.net',
+  guided: 'https://polite-tree-06ae32c10.3.azurestaticapps.net/?mission=1&step=1',
   free: 'https://polite-tree-06ae32c10.3.azurestaticapps.net/?demo=0',
 });

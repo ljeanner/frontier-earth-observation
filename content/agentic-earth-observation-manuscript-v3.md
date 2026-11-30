@@ -24,6 +24,36 @@ But what happens between the moment an observation is requested and the moment a
 
 To understand this process, we will follow the operations of Meridian, a fictional Italian Earth observation company.
 
+## 03 — Understanding the Operational Constraints
+
+Meridian's teams need specialised applications because an urgent request does not, by itself, create a usable observation opportunity. The same area can be reachable by one instrument but unsuitable for the requested product, or observable before a deadline without a compatible receiving contact.
+
+### Instruments and the information they produce
+
+Optical instruments measure reflected sunlight. Their images can support visual interpretation of vegetation, fields and damage, but illumination, cloud and smoke affect what can be seen. Agricultural monitoring also requires observations that are comparable over time, rather than simply a recent picture.
+
+Radar instruments transmit a signal and measure its returned echo. They can operate at night and through most clouds, but interpretation depends on wavelength, geometry, surface properties and processing. An available radar observation is not automatically equivalent to an optical fire-impact map. A different product needs a suitability assessment and, where required, the customer's agreement.
+
+### Orbit and geographic coverage
+
+OrbitPlanner brings together the satellite trajectory, instrument footprint and required area. An orbital plane describes the orientation of a satellite's path; it is not an acquisition reservation. Earth rotates beneath the constellation, while sensor pointing and coverage determine which opportunities can actually satisfy a request.
+
+Revisit opportunities depend on the constellation and the target, not a universal daily schedule. Finding a pass is only the start: the planner also checks spatial resolution, expected coverage, weather, protected commitments and the downstream receiving resources. [Orbital definitions and scientific qualifications](#orbital-notes) remain available for readers who want the underlying concepts.
+
+### Getting the data to the ground
+
+Acquired measurements can remain in onboard storage until a compatible station becomes visible. GroundLink checks contact windows, antenna availability, communication compatibility, data volume and transfer capacity. A candidate contact is not a confirmed reservation, and a reservation is not evidence that reception completed.
+
+These are planning constraints even though reception happens after acquisition. GeoFactory cannot start a real processing job merely because a satellite has passed over the area; it needs the received dataset and its transfer record.
+
+### Weather, quality and competing work
+
+A physically feasible acquisition can still fail the customer's acceptance criteria. OrbitPlanner works with forecasts; GeoFactory assesses the observation actually received. Coverage, obstruction, geometry, resolution and completeness all affect whether a product is usable. The cloud comparison below is synthetic, not a measurement of the Varnavas fire.
+
+Urgent requests must also be assessed against existing commitments. The application queues retain the established flood, maritime-surveillance and agricultural requests alongside the wildfire example. Their different needs explain why changing one plan can require several teams to revisit reservations and approvals.
+
+### Explore the constellation independently
+
 ## 02 — Meet Meridian
 
 Based in Rome, Meridian operates a constellation of 30 satellites equipped with optical and radar instruments, supported by three ground stations in Norway, Spain and Kenya.
@@ -47,6 +77,10 @@ Follow the satellites as they approach the affected area, collect observations a
 Understanding the technical and operational constraints of this process will help us identify where AI agents could reduce Meridian's response times.
 
 The historical reference is [Copernicus EMS activation EMSR746](https://mapping.emergency.copernicus.eu/activations/EMSR746/). Its first acquisition occurred 2 h 09 after activation, and its first mapping product was published 12 h 05 after activation. These are intervals derived from published timestamps, not separately measured downlink, processing or quality-control durations. The [historical evidence annex](#historical-evidence) retains the source chronology.
+
+### What the historical products show
+
+The EMSR746 initial delineation, subsequent monitoring and damage assessment answered different operational questions. They used different acquisitions and resolutions; they are not interchangeable examples of a single product. The original published maps and their credits are retained below. Their chronology is analysed once, in the [historical evidence annex](#historical-evidence).
 
 ## 22 — Operational Latency: Where Does the Time Go?
 
@@ -167,40 +201,6 @@ An accepted product can be published to the catalogue and made available to an a
 **Output:** Delivered observation product and delivery status, when all prerequisites are satisfied
 
 **Dependencies:** Delivery is a conceptual responsibility here: the current state machine has no publication or delivery transition. The held teaching product cannot be delivered, and no non-functional delivery button is presented.
-
-## 03 — Understanding the Operational Constraints
-
-Meridian's teams need specialised applications because an urgent request does not, by itself, create a usable observation opportunity. The same area can be reachable by one instrument but unsuitable for the requested product, or observable before a deadline without a compatible receiving contact.
-
-### Instruments and the information they produce
-
-Optical instruments measure reflected sunlight. Their images can support visual interpretation of vegetation, fields and damage, but illumination, cloud and smoke affect what can be seen. Agricultural monitoring also requires observations that are comparable over time, rather than simply a recent picture.
-
-Radar instruments transmit a signal and measure its returned echo. They can operate at night and through most clouds, but interpretation depends on wavelength, geometry, surface properties and processing. An available radar observation is not automatically equivalent to an optical fire-impact map. A different product needs a suitability assessment and, where required, the customer's agreement.
-
-### Orbit and geographic coverage
-
-OrbitPlanner brings together the satellite trajectory, instrument footprint and required area. An orbital plane describes the orientation of a satellite's path; it is not an acquisition reservation. Earth rotates beneath the constellation, while sensor pointing and coverage determine which opportunities can actually satisfy a request.
-
-Revisit opportunities depend on the constellation and the target, not a universal daily schedule. Finding a pass is only the start: the planner also checks spatial resolution, expected coverage, weather, protected commitments and the downstream receiving resources. [Orbital definitions and scientific qualifications](#orbital-notes) remain available for readers who want the underlying concepts.
-
-### Getting the data to the ground
-
-Acquired measurements can remain in onboard storage until a compatible station becomes visible. GroundLink checks contact windows, antenna availability, communication compatibility, data volume and transfer capacity. A candidate contact is not a confirmed reservation, and a reservation is not evidence that reception completed.
-
-These are planning constraints even though reception happens after acquisition. GeoFactory cannot start a real processing job merely because a satellite has passed over the area; it needs the received dataset and its transfer record.
-
-### Weather, quality and competing work
-
-A physically feasible acquisition can still fail the customer's acceptance criteria. OrbitPlanner works with forecasts; GeoFactory assesses the observation actually received. Coverage, obstruction, geometry, resolution and completeness all affect whether a product is usable. The cloud comparison below is synthetic, not a measurement of the Varnavas fire.
-
-Urgent requests must also be assessed against existing commitments. The application queues retain the established flood, maritime-surveillance and agricultural requests alongside the wildfire example. Their different needs explain why changing one plan can require several teams to revisit reservations and approvals.
-
-### Explore the constellation independently
-
-### What the historical products show
-
-The EMSR746 initial delineation, subsequent monitoring and damage assessment answered different operational questions. They used different acquisitions and resolutions; they are not interchangeable examples of a single product. The original published maps and their credits are retained below. Their chronology is analysed once, in the [historical evidence annex](#historical-evidence).
 
 ## 23 — Evaluation and Business Impact
 

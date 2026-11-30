@@ -343,7 +343,6 @@ export function createMissionInteractions(root, data, { onChange = () => {} } = 
     const stageApps = [null, 'planner', 'control', 'ground', 'production', 'production', null];
     return `<header class="fire-mission-heading"><span class="evidence-badge evidence-fictional">Application teaching fixture · not historical evidence</span>
       <h3>${attica.requestId} · ${escape(attica.aoi.name)}</h3>
-      <p class="widget-label">${escape(missionData.evidence.note)} Source scenario: ${escape(attica.id)}. All displayed times, satellites, contacts and quality values below come from that shared fixture, not from the CEMS record or the external Explorer.</p>
       </header><nav class="operation-selector" aria-label="Inspect the seven operational stages">${operationalStages.map((stage, index) =>
         `<button type="button" data-operation-stage="${index}" id="operation-step-${index}" aria-controls="operation-stage-${index}" aria-pressed="${view.stage === index}"><span>${String(index + 1).padStart(2, '0')}</span>${escape(stage.title)}</button>`).join('')}</nav>
       ${operationalStages.map((stage, index) => {
