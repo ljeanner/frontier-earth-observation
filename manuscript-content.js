@@ -12,7 +12,13 @@ const ids = {
   15: 'building-with-foundry', 19: 'security-governance', 20: 'target-architecture',
   21: 'accelerator',
 };
-const publishedSections = manuscriptSections.filter(section => section.part < 2);
+const readingOrder = [1, 2, 10, 8, 3, 22, 23, 11];
+const publishedSections = readingOrder.map(number => manuscriptSections.find(section => section.number === number));
+const platformSections = [
+  { id: 'building-with-foundry', title: 'Building agents with Microsoft Foundry' },
+  { id: 'unifying-with-fabric', title: 'Unifying operations with Microsoft Fabric' },
+];
+const renderedDoeSections = doeSections.flatMap(section => section.id === 'design-principles' ? [...platformSections, section] : [section]);
 export const manuscriptChapters = manuscriptParts.slice(0, 2).map((title, part) => {
   const sections = publishedSections.filter(section => section.part === part);
   return {
@@ -22,7 +28,7 @@ export const manuscriptChapters = manuscriptParts.slice(0, 2).map((title, part) 
 });
 manuscriptChapters.push({
   number: '03', title: 'The Doe Project', id: 'introducing-doe',
-  sections: doeSections.filter(section => section.id !== 'references').map(section => [section.id, section.title]),
+  sections: renderedDoeSections.filter(section => section.id !== 'references').map(section => [section.id, section.title]),
 });
 
 export const legacyAnchors = Object.freeze({
@@ -31,7 +37,7 @@ export const legacyAnchors = Object.freeze({
   'orbital-network': 'operational-constraints', 'sensors-and-customers': 'operational-constraints',
   customers: 'meet-meridian',
   couverture: 'cover', 'page-de-garde': 'cover', 'title-page': 'cover',
-  resume: 'business-case', abstract: 'business-case', sommaire: 'contents',
+  resume: 'trailer', abstract: 'trailer', sommaire: 'contents',
   industrie: 'industry', contraintes: 'operational-constraints', regulation: 'operational-constraints',
   'rights-and-data': 'operational-constraints', 'safety-and-approval': 'design-principles',
   existant: 'existing-architecture', 'business-applications': 'existing-architecture',
@@ -43,7 +49,7 @@ export const legacyAnchors = Object.freeze({
   'foundry-runtime': 'target-architecture', 'foundry-safeguards': 'design-principles',
   'foundry-operations': 'implementation-rollout', glossaire: 'operational-constraints', definitions: 'operational-constraints',
   sources: 'references', colophon: 'references', 'publication-notes': 'business-case',
-  'system-integration': 'target-architecture', 'building-with-foundry': 'target-architecture',
+  'system-integration': 'target-architecture',
   'security-governance': 'design-principles', 'technical-notes': 'architecture-deep-dive',
   'regulatory-notes': 'operational-constraints', 'architecture-notes': 'existing-architecture',
   'orbital-notes': 'industry', 'historical-attica': 'wildfire', glossary: 'operational-constraints',
@@ -68,11 +74,11 @@ function businessChoices(section) {
   return prose(section, section.blocks.slice(0, starts[0])) +
     `<section class="business-choice-switcher" data-business-choices aria-label="Compare strategic options">
       <nav class="business-choice-selector" aria-label="Strategic options">${starts.map((start, index) =>
-        `<button type="button" id="business-choice-${index}" data-business-option="${index}" aria-pressed="${index === 0}" aria-controls="business-option-${index}" aria-label="Option ${index + 1}: ${escape(section.blocks[start].slice(4))}">Option ${index + 1}</button>`).join('')}</nav>
+        `<button type="button" id="business-choice-${index}" data-business-option="${index}" aria-pressed="${index === 0}" aria-controls="business-option-${index}" aria-label="${escape(section.blocks[start].slice(4))}">${escape(section.blocks[start].slice(4))}</button>`).join('')}</nav>
       ${starts.map((start, index) => `<section class="business-option" id="business-option-${index}" data-business-panel="${index}" aria-labelledby="business-choice-${index}" ${index === 0 ? '' : 'hidden'}>
         ${prose(section, section.blocks.slice(start, starts[index + 1] ?? postOptionsStart))}
       </section>`).join('')}
-    </section>` + prose(section, section.blocks.slice(postOptionsStart));
+    </section>` + prose(section, section.blocks.slice(postOptionsStart, evidenceSectionStart > 0 ? evidenceSectionStart : undefined));
 }
 const plate = html => html.replace(/<span class="section-label">[\s\S]*?<\/span>/, '').replace(/<h2>[\s\S]*?<\/h2>/, '');
 const widget = (name, variant = '') => `<section class="mission-widget" data-mission-widget="${name}"${variant ? ` data-variant="${variant}"` : ''} aria-label="${escape(name.replace(/-/g, ' '))}"><p>Preparing the shared teaching scenario…</p></section>`;
@@ -173,6 +179,37 @@ function foundryJourney() {
     ['Observability', 'Trace the request, compare changes and retain release evidence.'],
   ].map(([title, detail]) => `<li><strong>${title}</strong><span>${detail}</span></li>`).join('')}</ol>`;
 }
+
+// Editorial figures intentionally use native HTML/CSS and the shared publication tokens.
+function latencyEvidence() {
+  const stages = [['Before acquisition','2 h 09','17.8%',17.8],['After acquisition','9 h 56','82.2%',82.2]];
+  return `<div class="doe-evidence">
+    <p>Copernicus EMS activation EMSR746 documents three milestones on 12 August 2024. The 12 h 05 interval begins at service activation, not at the initial customer request.</p>
+    <figure class="evidence-figure"><div class="latency-figure"><div class="latency-ring" role="img" aria-label="17.8 percent before acquisition; 82.2 percent after acquisition"><div><strong>12 h 05</strong><small>Activation to map delivery</small></div></div><div class="latency-key">${stages.map(([label,time,pct],i)=>`<div><span class="swatch s${i}"></span><strong>${pct}</strong><span>${label} · ${time}</span></div>`).join('')}</div></div>
+    <div class="milestone-line"><div><strong>06:56</strong><span>Activation</span></div><div><strong>09:05</strong><span>Image captured</span></div><div><strong>19:01</strong><span>Map published</span></div></div><div class="proportional-bar" aria-hidden="true"><span style="width:17.8%"></span><span style="width:82.2%"></span></div><figcaption>Historical timestamps, UTC. <a href="https://storymaps.arcgis.com/stories/e72e6348c2f04c1f80e934345e796feb">Copernicus mission account</a> · <a href="https://eu-space.europa.eu/node/2446">Sentinel-2 acquisition</a>. Individual downlink, processing and validation times are unknown.</figcaption></figure>
+    <p>More than four fifths of the elapsed time came after the satellite captured the image. This does not establish that the time was avoidable. The 11:56 UTC public update reported ongoing mapping activity, but does not establish when the Sentinel-2 image was received.</p>
+    <h3>Evidence that coordination matters</h3><p>A 2021 study of 73 Copernicus flood mapping activations compared missions with and without pre-tasking. Median end-to-end delivery fell from 28 h 47 to 16 h 05, a reduction of 44%. The study concerns flood mapping and early warning, not AI agents or wildfire downlink optimisation.</p>
+    <figure class="evidence-figure"><div class="study-bars">${[['Without pre-tasking','28 h 47',100],['With pre-tasking','16 h 05',55.88]].map(([label,time,pct],i)=>`<div><span>${label}</span><strong>${time}</strong><div class="study-track"><span class="s${i}" style="width:${pct}%"></span></div></div>`).join('')}</div><figcaption><a href="https://doi.org/10.3390/rs13112114">Wania et al. (2021), Remote Sensing 13(11), 2114</a>. Stage medians are independent and are not additive.</figcaption></figure>
+    <table class="matrix evidence-table"><thead><tr><th>Median interval</th><th>Without pre-tasking</th><th>With pre-tasking</th></tr></thead><tbody><tr><th>Activation → acquisition</th><td>14 h 14</td><td>6 h 49</td></tr><tr><th>Acquisition → image delivery</th><td>6 h 29</td><td>2 h 25</td></tr><tr><th>Image delivery → map delivery</th><td>4 h 51</td><td>3 h 59</td></tr></tbody></table>
+    <h3>Where agents could help</h3><div class="evidence-grid">${[['Before acquisition','Qualify requests, reconcile priorities and compare feasible plans.','Orbits, weather and sensor capabilities still constrain observation.'],['After acquisition','Coordinate contacts, trigger processing, track exceptions and prepare delivery.','Station visibility, bandwidth, processing capacity and expert validation remain constraints.']].map(([title,action,boundary])=>`<section><h4>${title}</h4><p>${action}</p><small>${boundary}</small></section>`).join('')}</div><p>These are candidate improvements, not measured savings. The study motivates testing Meridian's own operational hypotheses.</p>
+  </div>`;
+}
+function businessEvidence() {
+  return `<div class="doe-evidence"><p>Meridian's existing constellation is the starting point. The following commercial assumptions illustrate the value of more saleable capacity and faster service.</p>
+  <div class="evidence-grid"><section><small>Annual baseline</small><strong class="metric-value">€120M</strong><p>48,000 requests × €2,500</p></section><section><small>Full-adoption revenue potential</small><strong class="metric-value">€180M</strong><p>Existing revenue + €60M</p></section></div>
+  <figure class="evidence-figure"><div class="revenue-stack"><span style="width:66.6667%">€120M</span><span style="width:20%">+€36M</span><span style="width:13.3333%">+€24M</span></div><div class="evidence-grid"><section><h4>More requests</h4><p>14,400 additional requests × €2,500 = €36M.</p><small>30% effective capacity increase; all capacity sold.</small></section><section><h4>Premium services</h4><p>3,200 existing requests × €7,500 incremental price = €24M.</p><small>€10,000 critical price versus €2,500 standard; eligible demand only.</small></section></div><figcaption>Illustrative revenue, not profit or a validated forecast. No new satellites assumed; downlink must be the binding constraint and other resources must absorb the extra work.</figcaption></figure>
+  <div class="evidence-grid"><section><strong class="metric-value">−30%</strong><h4>Delivery latency target</h4><p>12 h 05 → about 8 h 28 with acquisition time unchanged.</p></section><section><strong class="metric-value">+30%</strong><h4>Effective capacity target</h4><p>65% → 84.5% assumed downlink utilisation, a relative increase.</p></section></div>
+  <p>A four-hour post-acquisition premium service is a separate feasibility-based target, not a consequence of the average latency reduction. Validate demand, displaced missions, marginal costs, implementation costs, product quality and SLA compliance before claiming return.</p><p><a href="./supporting-research.html#methodology">Financial assumptions and evaluation methodology →</a></p></div>`;
+}
+function agentLiteracy() {
+  return `<div class="doe-evidence"><h3>Beyond the chatbot</h3><p>An agent can be invoked by an operator, triggered by an application event or schedule, or called by another agent. It may return information, request approval, execute a permitted tool action, emit an event or hand work to another agent. Its trigger does not determine its authority.</p>
+    <figure class="agent-anatomy evidence-figure" aria-label="Agent triggers, components and outcomes"><small>TRIGGERS</small><div class="anatomy-row"><span>Human request</span><span>System event / schedule</span><span>Agent delegation</span></div><span class="anatomy-arrow" aria-hidden="true">↓</span><div class="anatomy-core"><strong>AI agent</strong><span>Objective · instructions · reasoning</span><div class="anatomy-row"><span>Model</span><span>Knowledge &amp; state</span><span>Tools &amp; APIs</span></div><small>Identity · permissions · safeguards</small></div><span class="anatomy-arrow" aria-hidden="true">↓</span><div class="anatomy-row"><span>Inform / request approval</span><span>Act / emit event</span><span>Delegate / hand off</span></div><small>OUTCOMES</small><figcaption>Human-driven, event-driven and multi-agent workflows can share the same bounded authority model.</figcaption></figure>
+    <h3>Autonomy is a design decision</h3><div class="autonomy-spectrum">${[['Assist','Explain a request; the operator decides.'],['Recommend','Propose a new observation window for approval.'],['Act with supervision','Reserve a contact under an approved plan; escalate exceptions.'],['Bounded autonomy','Distribute an already validated product under policy.']].map(([title,example],i)=>`<details ${i===0?'open':''}><summary>${title}</summary><p>${example}</p></details>`).join('')}</div><p>This spectrum is illustrative, not a universal classification. Meridian's L3/L4 assignments must be read with each agent's explicit permissions and approval gates. A language model never authorises spacecraft commands.</p></div>`;
+}
+function fabricNarrative() {
+  return `<div class="doe-evidence"><p>Meridian already has operational applications and business systems. Fabric provides a shared analytical and semantic view of the permitted data they produce, without replacing their authority over mission state.</p><div class="evidence-grid"><section><h4>Unify permitted data</h4><p>Bring CRM, request states, contact utilisation and agent decisions into OneLake through appropriate links, mirroring or event ingestion.</p></section><section><h4>Give data meaning</h4><p>Define operational KPIs in semantic models and relate customers, contracts, requests, passes and products through Fabric IQ.</p></section></div><p>Foundry agents can use approved business context while deterministic mission applications retain the authoritative records. Restricted imagery stays in its approved environment. Connector support, identity, network boundaries and ingestion latency must be verified.</p><h3>Doe Control Tower</h3><p>The control tower illustrates how planners and supervisors can inspect request status, agent decisions and approval exceptions in one place. Operational changes must still pass through authenticated application APIs and policy checks.</p><figure class="control-plane-demo"><img loading="lazy" src="./art/meridian-control-plane-demo.gif" alt="Doe Control Tower demonstrating request status, agent activity and human decisions"><figcaption>Rayfin application with Fabric data · synthetic teaching demonstration, not a live operational system.</figcaption></figure><p><a href="#architecture-deep-dive">Explore the detailed integration and control plane →</a></p></div>`;
+}
+
 function supportingPage(id, title, sourcePages) {
   return {
     id, title, type: 'back', label: 'NOTE', left: '', right: sourcePages.map(page =>
@@ -322,6 +359,8 @@ export function createManuscriptBook(data, supporting, helpers) {
     if (section.number === 2) left = meridianCompany(section);
     if (section.number === 8) left = prose(section, section.blocks.slice(0, section.blocks.findIndex(block => block.startsWith('### '))));
     if (section.number === 11) left = businessChoices(section);
+    if (section.number === 22) left = latencyEvidence();
+    if (section.number === 23) left = businessEvidence();
     if (section.number === 3) {
       const additions = {
         '### Instruments and the information they produce': plate(helpers.sensorExamples()),
@@ -357,7 +396,7 @@ export function createManuscriptBook(data, supporting, helpers) {
         <div class="explorer-slot" data-wildfire-explorer data-state="idle">
           <div class="explorer-placeholder"><p data-explorer-status role="status">Loading the wildfire Explorer…</p><button type="button" class="ink-button" data-explorer-start hidden>Retry preview</button></div>
         </div>
-        <a class="explorer-open ink-button" href="${explorerEntries.guided}" target="_blank" rel="noopener noreferrer">Open the wildfire mission in the Explorer ↗</a>
+        <a class="explorer-open ink-button" href="${explorerEntries.guided}" target="_blank" rel="noopener noreferrer">Open the wildfire mission in the Explorer ↗</a> <a class="explorer-open" href="${explorerEntries.free}" target="_blank" rel="noopener noreferrer">Open the full Explorer ↗</a>
         <p class="plate-note">The current Explorer still requires “Simulate a wildfire” to begin. A validated direct guided-mission route and the revised scenario are pending; the existing ?demo=1 entry remains supported. The application exercise below is a separate, explicitly synthetic fixture.</p>
         </section>`;
     }
@@ -414,13 +453,19 @@ export function createManuscriptBook(data, supporting, helpers) {
     { title: 'Stored observations and receiving contacts', left: '<p>Direct-to-ground reception requires station visibility, compatible communication equipment and an available antenna. Stored volume and transmission capacity constrain the transfer. Relay satellites offer another path only for appropriately equipped spacecraft; no relay capability is assumed for Meridian.</p>', right: image('satellite-downlink-reading.webp', 'Satellite transmitting stored observations to a ground antenna.', 'A radio downlink is distinct from the instrument’s observation footprint.') },
   ]);
   const historical = { id: 'historical-evidence', title: 'Historical wildfire evidence', type: 'back', label: 'NOTE', left: '<p>Published CEMS timestamps and derived intervals, not a reconstruction of individual ground-processing activities.</p>', right: atticaHistoricalChapter({ includeMaps: false }) + `<details class="supporting-note"><summary>Evidence qualifications and source methodology</summary>${atticaEvidenceNotes()}</details>` };
-  for (const [index, section] of doeSections.entries()) {
+  for (const [index, section] of renderedDoeSections.entries()) {
+    let sectionHtml = section.html ?? '';
+    if (section.id === 'agents-and-workflows') sectionHtml = sectionHtml.replace('</div>\n</section></div>', '</section></div>') + agentLiteracy();
+    if (section.id === 'building-with-foundry') sectionHtml = '<div class="doe-evidence"><p>Microsoft Foundry is Meridian’s AI engineering platform. The objective is to build, qualify, deploy and monitor agents with distinct roles, not replace mission applications or their deterministic solvers.</p>' + foundryJourney() + '<p>Compare models on realistic mission cases, use narrow approved tools and evaluate actual system outcomes as well as model responses. Deployment geography, private connectivity and release gates are part of the design. Feature availability and preview terms require verification.</p><p><a href="./supporting-research.html#technical-notes">Detailed Foundry engineering and evaluation notes →</a></p></div>';
+    if (section.id === 'unifying-with-fabric') sectionHtml = fabricNarrative();
+    if (section.id === 'architecture-deep-dive') sectionHtml = sectionHtml.replace(/<figure class="control-plane-demo">[\s\S]*?<\/figure>/, '<p><a href="#unifying-with-fabric">View the Doe Control Tower demonstration →</a></p>');
+    if (section.id === 'introducing-doe') sectionHtml = sectionHtml.replace(/Like the doe of the opening film,[\s\S]*?the existing systems keep their authority\./, 'The agents coordinate; the existing systems retain their authority.');
     const isReferences = section.id === 'references';
     pages.push({
       id: section.id, title: section.title, type: isReferences ? 'back' : 'chapter',
       chapter: isReferences ? undefined : '03', chapterTitle: 'The Doe Project',
       sectionNumber: String(index + 7).padStart(2, '0'), part: isReferences ? -1 : 2,
-      opening: index === 0, left: section.html, right: '', doe: true,
+      opening: index === 0, left: sectionHtml, right: '', doe: true,
       className: 'narrative doe-sequence',
     });
   }
