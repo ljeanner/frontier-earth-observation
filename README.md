@@ -57,6 +57,9 @@ are removed, while embedded provider pictograms remain unchanged.
 The architecture walkthrough retains the supplied flood example; the wildfire
 revisit is a separate section. Proposed resources and capabilities in the supplied
 chapter are not independently verified deployments.
+The run-cost section immediately after the wildfire revisit is composed from
+`agent-cost.js`; it uses supplied single-run token counts and editable GPT-5 mini
+Global Standard USD prices, not a live pricing feed.
 
 `sync-dataset.mjs` copies `..\meridian-dataset.json` unchanged to
 `data\meridian.json` and derives `mission-data.js` from the shared scenario and
@@ -70,14 +73,13 @@ explicitly.
 | --- | --- |
 | I — Observing Earth from Space | Observing Earth from Space; Operational Constraints; Meet Meridian |
 | II — Understanding Meridian's Operations | Wildfire and Explorer; Operational Latency; Inside Meridian's Operations; Evaluation & Business Impact; A Business Decision |
-| III — The Doe Project | Introducing Doe; What is an AI agent?; Meridian's agent team; Design principles; Target architecture; Full picture; Deep dive; Wildfire revisit; Rollout; Build it yourself |
+| III — The Doe Project | Introducing Doe; What is an AI agent?; Meridian's agent team; Design principles; Target architecture; Full picture; Deep dive; Wildfire revisit; Agent run costs; Rollout; Build it yourself |
 
 The supplied technology references replace the former annexes in the reading
 journey. Earlier methodology, regulatory notes, hosting, technical research,
 orbital concepts, historical evidence, glossary and image credits remain in
 `supporting-research.html` only to support citations in the unchanged opening.
-There are eighteen main sections across three parts. The operational-latency
-and business-impact sections now incorporate the text from their standalone
+The operational-latency and business-impact sections now incorporate the text from their standalone
 HTML sources directly into the article; they are not embedded as separate
 interactive pages. The combined `doe-whitepaper-sections.html` remains a
 preview and is not part of the reading journey.

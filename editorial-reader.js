@@ -8,6 +8,7 @@ import { enhanceProcessIllustrations } from './process-illustrations.js';
 import { enhanceAtticaTimeline } from './attica-timeline.js';
 import { doeSprites } from './doe-chapter-data.js';
 import { initializeDoeChapter } from './doe-chapter-runtime.js';
+import { updateAgentCosts, restoreAgentCosts } from './agent-cost.js';
 
 const root = document.querySelector('#reading-content');
 enhanceAtticaTimeline(root);
@@ -577,6 +578,7 @@ document.addEventListener('click', async event => {
 });
 
 root.addEventListener('input', event => {
+  updateAgentCosts(event);
   const input = event.target;
   if (!(input instanceof HTMLInputElement)) return;
   if (input.hasAttribute('data-cloud-control')) {
@@ -671,6 +673,7 @@ async function initialize() {
       throw new Error('The shared mission dataset is inconsistent');
     model = createEditorialContent(data);
     renderReadingPages();
+    restoreAgentCosts(root, {});
     mission = createMissionInteractions(root, data);
     mission.renderInto(root);
     initializeDoeChapter(root);

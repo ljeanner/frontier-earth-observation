@@ -4,6 +4,7 @@ import { sketch, spacecraft } from './process-illustrations.js';
 import { atticaHistoricalChapter, atticaBibliography, atticaProductGallery, atticaEvidenceNotes } from './attica-timeline.js';
 import { explorerEntries } from './explorer-preview.js';
 import { doeSections } from './doe-chapter-data.js';
+import { agentCostSection } from './agent-cost.js';
 
 const ids = {
   1: 'industry', 2: 'meet-meridian', 10: 'wildfire', 22: 'operational-latency', 8: 'existing-architecture',
@@ -18,7 +19,11 @@ const platformSections = [
   { id: 'building-with-foundry', title: 'Building agents with Microsoft Foundry' },
   { id: 'unifying-with-fabric', title: 'Unifying operations with Microsoft Fabric' },
 ];
-const renderedDoeSections = doeSections.flatMap(section => section.id === 'design-principles' ? [...platformSections, section] : [section]);
+const renderedDoeSections = doeSections.flatMap(section => section.id === 'design-principles'
+  ? [...platformSections, section]
+  : section.id === 'agentic-wildfire'
+    ? [section, { id: 'agent-run-costs', title: 'The cost of running the agents', html: agentCostSection() }]
+    : [section]);
 export const manuscriptChapters = manuscriptParts.slice(0, 2).map((title, part) => {
   const sections = publishedSections.filter(section => section.part === part);
   return {
@@ -78,7 +83,7 @@ function businessChoices(section) {
       ${starts.map((start, index) => `<section class="business-option" id="business-option-${index}" data-business-panel="${index}" aria-labelledby="business-choice-${index}" ${index === 0 ? '' : 'hidden'}>
         ${prose(section, section.blocks.slice(start, starts[index + 1] ?? postOptionsStart))}
       </section>`).join('')}
-    </section>` + prose(section, section.blocks.slice(postOptionsStart, evidenceSectionStart > 0 ? evidenceSectionStart : undefined));
+    </section><div class="business-choice-conclusion">${prose(section, section.blocks.slice(postOptionsStart, evidenceSectionStart > 0 ? evidenceSectionStart : undefined))}</div>`;
 }
 const plate = html => html.replace(/<span class="section-label">[\s\S]*?<\/span>/, '').replace(/<h2>[\s\S]*?<\/h2>/, '');
 const widget = (name, variant = '') => `<section class="mission-widget" data-mission-widget="${name}"${variant ? ` data-variant="${variant}"` : ''} aria-label="${escape(name.replace(/-/g, ' '))}"><p>Preparing the shared teaching scenario…</p></section>`;
@@ -195,8 +200,13 @@ function latencyEvidence() {
   </div>`;
 }
 function businessEvidence() {
-  return `<div class="doe-evidence"><p>Meridian's existing constellation is the starting point. The following commercial assumptions illustrate the value of more saleable capacity and faster service.</p>
-  <div class="evidence-grid"><section><small>Annual baseline</small><strong class="metric-value">€120M</strong><p>48,000 requests × €2,500</p></section><section><small>Full-adoption revenue potential</small><strong class="metric-value">€180M</strong><p>Existing revenue + €60M</p></section></div>
+  return `<div class="doe-evidence"><h3>What we know about Meridian</h3>
+  <p>For this fictional business case, Meridian handles an estimated 48,000 requests a year at approximately €2,500 per request: an annual baseline of €120 million.</p>
+  <h3>Potential market drivers</h3>
+  <table class="matrix evidence-table"><thead><tr><th>Driver</th><th>Impact</th></tr></thead><tbody><tr><th>Demand for imagery within four hours</th><td>Emergency response organisations may need faster access to imagery.</td></tr><tr><th>Civil protection requirements</th><td>Timely imagery can support urgent decisions.</td></tr><tr><th>Defence requirements</th><td>Some missions may require near-real-time intelligence.</td></tr></tbody></table>
+  <p>These needs suggest an opportunity for a premium service delivering imagery within four hours. Demand, willingness to pay and the ability to meet that commitment still need to be validated.</p>
+  <h3>Illustrative commercial hypothesis</h3>
+  <table class="matrix evidence-table"><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><th>Premium pricing</th><td>3× to 5× the standard price for a proposed guaranteed sub-four-hour service</td></tr><tr><th>Estimated additional annual revenue</th><td>€60M under the full-adoption scenario</td></tr><tr><th>Additional effective capacity</th><td>+30% through improved downlink utilisation</td></tr><tr><th>New satellites required</th><td>None assumed in this scenario</td></tr></tbody></table>
   <figure class="evidence-figure"><div class="revenue-stack"><span style="width:66.6667%">€120M</span><span style="width:20%">+€36M</span><span style="width:13.3333%">+€24M</span></div><div class="evidence-grid"><section><h4>More requests</h4><p>14,400 additional requests × €2,500 = €36M.</p><small>30% effective capacity increase; all capacity sold.</small></section><section><h4>Premium services</h4><p>3,200 existing requests × €7,500 incremental price = €24M.</p><small>€10,000 critical price versus €2,500 standard; eligible demand only.</small></section></div><figcaption>Illustrative revenue, not profit or a validated forecast. No new satellites assumed; downlink must be the binding constraint and other resources must absorb the extra work.</figcaption></figure>
   <div class="evidence-grid"><section><strong class="metric-value">−30%</strong><h4>Delivery latency target</h4><p>12 h 05 → about 8 h 28 with acquisition time unchanged.</p></section><section><strong class="metric-value">+30%</strong><h4>Effective capacity target</h4><p>65% → 84.5% assumed downlink utilisation, a relative increase.</p></section></div>
   <p>A four-hour post-acquisition premium service is a separate feasibility-based target, not a consequence of the average latency reduction. Validate demand, displaced missions, marginal costs, implementation costs, product quality and SLA compliance before claiming return.</p><p><a href="./supporting-research.html#methodology">Financial assumptions and evaluation methodology →</a></p></div>`;
@@ -311,8 +321,7 @@ export function createManuscriptBook(data, supporting, helpers) {
       <p>When it comes to protecting our forests and their biodiversity, 24 hours can change everything.</p>
     </div>
     </section>` };
-  art[11] = noteLink('methodology', 'Financial assumptions and KPI methodology') +
-    doeVignette('listening', 'Wide graphite illustration of a doe in a burned forest. Embedded text reads: “24 hours can change everything,” “Meet The Doe Project,” and “Coordinating Earth Observation with AI Agents.”', 'While plans change, life on the ground continues. Fictional study, not the Varnavas landscape.');
+  art[11] = doeVignette('listening', 'Wide graphite illustration of a doe in a burned forest. Embedded text reads: “24 hours can change everything,” “Meet The Doe Project,” and “Coordinating Earth Observation with AI Agents.”', 'While plans change, life on the ground continues. Fictional study, not the Varnavas landscape.');
   art[12] = agentConcept();
   art[13] = widget('agents') + noteLink('technical-notes', 'Delegation levels, durable state and release gates');
   art[14] = '<p class="support-link"><a href="#agent-responsibilities">Agent-specific access and approval boundaries</a></p>' +

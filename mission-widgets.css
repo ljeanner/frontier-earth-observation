@@ -60,6 +60,7 @@
 .business-choice-selector button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .business-option[hidden]{display:none}
 .business-option h3,.business-option .prose-heading{margin-top:0}
+.web-reader .sequence-body .business-choice-conclusion p,.business-choice-conclusion p{color:var(--green);font-size:clamp(23px,2.4vw,30px);font-weight:700;line-height:1.45}
 @media print{.business-choice-selector{display:none!important}.business-option[hidden]{display:block!important}.business-option{break-inside:avoid}}
 .customer-uses>section,.business-choices>section,.coordination-comparison>section{border-top:1px solid var(--line);padding-top:18px}
 .agent-ingredients,.permission-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -79,6 +80,18 @@ body:not(.web-reader) .mechanism-comparison dd{font-size:12px}
 .support-link{margin-block:24px!important;font:15px/1.7 "Segoe UI",sans-serif!important}
 .mission-widget{margin:36px 0;min-width:0;border-block:1px solid var(--line);padding:24px 0}
 .web-reader :is(.wildfire-explorer,.constellation-explorer) .explorer-slot{aspect-ratio:auto;height:clamp(600px,80svh,900px)}
+.agent-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.agent-cost-card{min-width:0;margin:0;padding:16px;border:1px solid var(--line);background:var(--card,var(--paper))}
+.agent-cost-card legend{padding:0 6px;font-weight:700;color:var(--green)}
+.agent-cost-card label{display:block;font:15px/1.5 var(--serif)}
+.agent-cost-card input{display:block;width:100%;min-width:0;margin-top:5px;padding:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.agent-cost-card input:invalid{border-color:#a3502f}
+.agent-cost-rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.agent-cost-card .agent-cost-result,.agent-economics .agent-cost-total{font-weight:700;color:var(--green)}
+.page-flow .agent-cost-grid{display:block}
+.page-flow .agent-cost-card{break-inside:avoid;margin-bottom:16px}
+@media(max-width:800px){.agent-cost-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.agent-cost-rates{grid-template-columns:1fr}}
 .operation-selector{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 16px;margin-block:16px;scroll-snap-type:x proximity}
 .operation-selector>button{flex:1 0 110px;scroll-snap-align:start;text-align:left}
 .operation-selector>button>span{display:block;font:12px/1.5 Consolas,monospace;margin-bottom:6px}

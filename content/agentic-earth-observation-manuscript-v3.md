@@ -234,7 +234,7 @@ Additional satellites may increase acquisition frequency, coverage or instrument
 
 An agentic layer could help qualify requests, retrieve and reconcile context, compare planning options and prepare controlled handoffs across the existing applications. This requires integration, evaluation, security controls and human supervision. It cannot change orbital geometry, remove cloud cover or create physical acquisition opportunities.
 
-The Doe Project explores this third option before substantial expansion of physical capacity. It is a strategic hypothesis, not a demonstrated financial return. Evaluation should measure qualification and coordination time, missed feasible opportunities, operator workload, request-to-product time, product acceptance, policy compliance and cost per completed request. The [business methodology annex](#methodology) retains the documented financial assumptions and KPI definitions without treating them as measured results.
+The Doe Project explores this third option before substantial expansion of physical capacity.
 
 **What the historical evidence tells us**
 

@@ -5,6 +5,7 @@ import { createMissionInteractions } from './mission-interactions.js';
 import { enhanceAtticaTimeline } from './attica-timeline.js';
 import { doeSprites } from './doe-chapter-data.js';
 import { initializeDoeChapter } from './doe-chapter-runtime.js';
+import { updateAgentCosts, rememberAgentCostInput, restoreAgentCosts } from './agent-cost.js';
 
 const book = document.querySelector('#book');
 enhanceAtticaTimeline(book);
@@ -35,6 +36,7 @@ let resizeFrame = 0;
 let paginationReady = false;
 let touchStart = null;
 const interactionState = { system: 0, scenario: null, glossary: '' };
+const agentCostState = {};
 const illustrationSizes = new Map();
 
 function showNotice(message) {
@@ -260,6 +262,7 @@ function renderPage() {
     doeState = disposeDoe();
     book.innerHTML = renderContent(page);
     restoreInteractions();
+    restoreAgentCosts(book, agentCostState);
     disposeDoe = initializeDoeChapter(book, { state: doeState, onChange: refreshPagination });
   }
   document.title = page.id === 'cover' ? bookTitle : `${page.title} | ${bookTitle}`;
@@ -327,6 +330,8 @@ function normalise(value) {
 }
 
 book.addEventListener('input', event => {
+  updateAgentCosts(event);
+  rememberAgentCostInput(event, agentCostState);
   if (!(event.target instanceof HTMLInputElement) || event.target.id !== 'definition-search') return;
   const query = normalise(event.target.value.trim());
   interactionState.glossary = event.target.value;
