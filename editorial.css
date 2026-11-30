@@ -410,3 +410,20 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:800px){.hero.hero-cover{min-height:calc(100svh - 112px);padding:56px 22px 88px}.hero-cover .hero-copy{width:min(580px,76vw);margin-left:clamp(0px,3vw,24px)}.hero-cover h1{font-size:clamp(42px,8vw,64px)}.hero-cover h1 em{font-size:.58em}.hero-cover .hero-copy>p{font-size:17px}}
 @media(max-width:620px){.hero.hero-cover{min-height:calc(100svh - 116px);padding:40px 20px 80px}.hero-cover .hero-copy{width:100%;margin-left:0}.hero-cover h1{font-size:clamp(40px,10vw,58px)}.hero-cover h1 em{font-size:.56em}.hero-cover .hero-copy>.publication-byline{font-size:15px}}
 @media print{.hero.hero-cover{display:block;min-height:0;padding:0;background:white;color:var(--ink)}.hero-cover::after,.hero-cover .cover-scroll,.hero-cover .hero-art::before{display:none}.hero-cover .hero-art{position:relative;height:90mm;background:white}.hero-cover .hero-art img{max-height:90mm;filter:none}.hero-cover .hero-copy{padding-top:8mm;color:var(--ink)}.hero-cover .eyebrow,.hero-cover h1,.hero-cover h1 em,.hero-cover .hero-copy>p,.hero-cover .hero-copy>.publication-byline{color:var(--ink)}}
+
+/* Publication typography: one scale for prose, headings, figures and technical content. */
+@media screen{
+.web-reader .hero h1,.web-reader .hero-cover h1{font-family:var(--serif);font-size:var(--type-cover);line-height:1.05;font-weight:400}
+.web-reader .hero-copy>p{font-family:var(--serif);font-size:var(--type-body);line-height:1.75}
+.web-reader .part-title{font-family:var(--serif);font-size:var(--type-part);line-height:1.15}
+.web-reader .sequence-heading,.web-reader .part-page .sequence-heading,.web-reader .part-page .technical-heading{font-family:var(--serif);font-size:var(--type-section);line-height:1.2;font-weight:400}
+.web-reader .sequence-body :is(.prose-heading,h4.prose-heading,h5.prose-heading){font-family:var(--serif);font-size:var(--type-subsection);line-height:1.3}
+.web-reader .sequence-body p,.web-reader .manuscript-prose>p{font-family:var(--serif);font-size:var(--type-body);line-height:1.75}
+.web-reader .sequence-body .lead{font-size:var(--type-lead);line-height:1.6}
+.web-reader .sequence-body figcaption{font-family:var(--serif);font-size:var(--type-caption);line-height:1.6}
+.web-reader .sequence-body .manuscript-prose>p,.web-reader .doe-evidence>p,.web-reader .doe-document>section>p{max-width:76ch}
+.web-reader .sequence-body .doe-evidence{max-width:980px;margin-inline:auto}
+.web-reader .sequence-body .doe-evidence .evidence-grid p,.web-reader .sequence-body .autonomy-spectrum p{font-size:var(--type-body)}
+.web-reader .sequence-body .doe-evidence figcaption{font-size:var(--type-caption)}
+.web-reader .sequence-body .control-plane-demo{max-width:1120px;margin:24px auto}
+}
