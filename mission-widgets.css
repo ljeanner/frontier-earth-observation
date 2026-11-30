@@ -354,9 +354,7 @@ body:not(.web-reader) .supporting-note>summary{font-size:20px;break-after:avoid}
 .autonomy-spectrum details{border:1px solid var(--line);padding:12px}
 .autonomy-spectrum summary{cursor:pointer;color:var(--green);font-size:var(--type-subsection)}
 .autonomy-spectrum p{font-size:var(--type-label);margin:12px 0 0}
-.control-plane-demo img{display:block;width:100%;height:auto;mix-blend-mode:normal!important}
-.copilot-demo-window{position:relative;width:100%;aspect-ratio:70/43;overflow:hidden}
-.control-plane-demo .copilot-demo-window img{position:absolute;max-width:none;width:137.142857%;height:auto;left:-18.571429%;top:-13.255814%}
+.control-plane-demo img,.control-plane-demo video{display:block;width:100%;height:auto;mix-blend-mode:normal!important}
 .business-choice-switcher{max-width:none}
 .business-choice-selector button{font-family:var(--serif);font-size:var(--type-label);line-height:1.4;padding:14px 10px;min-height:66px;white-space:normal}
 .business-choice-selector button[aria-pressed=false]{background:#e5e5dc;color:#62695f}
