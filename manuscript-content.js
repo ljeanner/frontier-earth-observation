@@ -393,11 +393,11 @@ export function createManuscriptBook(data, supporting, helpers) {
         </aside></div>`;
       right = `<section class="illustration-plate explorer-plate wildfire-explorer wide-block" aria-label="Explore the wildfire mission">
         <h3>Explore the wildfire mission</h3>
-        <div class="explorer-slot" data-wildfire-explorer data-state="idle">
-          <div class="explorer-placeholder"><p data-explorer-status role="status">Loading the wildfire Explorer…</p><button type="button" class="ink-button" data-explorer-start hidden>Retry preview</button></div>
+        <div class="explorer-slot" data-wildfire-explorer>
+          <iframe src="${explorerEntries.guided}" title="Earth Observation Explorer — wildfire mission" loading="eager" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
         </div>
         <a class="explorer-open ink-button" href="${explorerEntries.guided}" target="_blank" rel="noopener noreferrer">Open the wildfire mission in the Explorer ↗</a> <a class="explorer-open" href="${explorerEntries.free}" target="_blank" rel="noopener noreferrer">Open the full Explorer ↗</a>
-        <p class="plate-note">The current Explorer still requires “Simulate a wildfire” to begin. A validated direct guided-mission route and the revised scenario are pending; the existing ?demo=1 entry remains supported. The application exercise below is a separate, explicitly synthetic fixture.</p>
+        <p class="plate-note">Use the Explorer's controls to start the wildfire simulation when you are ready. The application exercise below is a separate, explicitly synthetic fixture.</p>
         </section>`;
     }
     pages.push({
